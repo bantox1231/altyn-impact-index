@@ -41,6 +41,9 @@ geo:
   - {level: eaeu_ca, p: "китай*",          pts: 0.5}
   - {level: eaeu_ca, p: "kazakhstan*",     pts: 0.5}
   - {level: eaeu_ca, p: "china",           pts: 0.5}
+  - {level: kg,     p: "сом",             pts: 1, note: "по лемме; рыба-сом не страшна"}
+  - {level: kg,     p: "нбкр",            pts: 2}
+  - {level: kg,     p: "нацбанк*",        pts: 1}
 
 # Чёрный список: штраф, но он никогда не отменяет whitelist
 blacklist:
@@ -60,6 +63,8 @@ blacklist:
   - {p: "ресторан*",   pts: -3}
   - {p: "сериал*",     pts: -4}
   - {p: "кинопремьер*", pts: -4}
+  - {p: "медал*",       pts: -3, note: "золотая медаль"}
+  - {p: "горнолыжн*",   pts: -3, note: "горнолыжный курорт, чтобы не ловить горн*"}
 
 # Кыргызский: применяется только к новостям с lang = "ky".
 # ЧЕРНОВИК: орфографию проверить с кыргызоговорящим человеком.
@@ -71,3 +76,303 @@ ky_emergency:
   - {p: "өзгөчө кырдаал*", pts: 3, note: "чрезвычайная ситуация"}
   - {p: "жол жабыл*",    pts: 3, note: "дорога закрыта"}
   - {p: "бороон*",       pts: 2, note: "буря"}
+  
+channels:
+  - id: gold_price
+    name: "Цена золота"
+    min_geo: none
+    categories: {econ: 4}
+    departments: [finance, management]
+    sign: "рост +, падение −"
+    base: 3
+    signal_overlap: true
+    overlap_cancel: ["прогноз*", "аналитик*", "forecast*", "analyst*"]
+    context: ["цен*", "унци*", "стоимост*", "котировк*", "рекорд*", "максимум*", "подорож*", "подешев*", "price*", "ounce*", "record*", "rally"]
+    triggers:
+      - {p: "золот*", pts: 3}
+      - {p: "gold", pts: 3}
+
+  - id: fx_rates
+    name: "Курс сома, ставка НБКР"
+    min_geo: kg
+    categories: {econ: 3}
+    departments: [finance]
+    sign: "ослабление сома слабо +, рост ставки −"
+    base: 2
+    signal_overlap: true
+    overlap_cancel: ["нбкр", "нацбанк*", "учетн* ставк*", "решени*"]
+    context: ["доллар*", "сом", "евро", "рубл*", "юан*", "usd", "kgs"]
+    triggers:
+      - {p: "курс*", pts: 1}
+      - {p: "учетн* ставк*", pts: 3, solo: true}
+      - {p: "нбкр", pts: 2, solo: true}
+      - {p: "девальвац*", pts: 3, solo: true}
+
+  - id: taxes
+    name: "Налоги, экоплатежи, роялти"
+    min_geo: kg
+    categories: {econ: 4, polit: 3}
+    departments: [finance, ecology]
+    sign: "повышение −"
+    base: 3
+    signal_overlap: false
+    context: ["горнодобыв*", "недропольз*", "золот*", "рудник*", "добыч*", "отрасл*", "компани*", "бизнес*"]
+    triggers:
+      - {p: "налог*", pts: 2}
+      - {p: "налогообложен*", pts: 2}
+      - {p: "роялти*", pts: 3, solo: true}
+      - {p: "рекультивационн* фонд*", pts: 3, solo: true}
+      - {p: "экологическ* платеж*", pts: 3, solo: true}
+      - {p: "налогов* кодекс*", pts: 3, solo: true}
+
+  - id: subsoil
+    name: "Недра и лицензии"
+    min_geo: none
+    categories: {econ: 2, polit: 5}
+    departments: [management, gr_pr, finance]
+    sign: "ужесточение или отзыв −, упрощение +"
+    base: 4
+    signal_overlap: false
+    context: ["недр*", "месторожден*", "горн*", "золот*", "рудник*", "добыч*", "недропольз*"]
+    triggers:
+      - {p: "недр*", pts: 3, solo: true}
+      - {p: "недропольз*", pts: 4, solo: true}
+      - {p: "минприроды*", pts: 3, solo: true}
+      - {p: "гкз*", pts: 3, solo: true}
+      - {p: "лиценз*", pts: 2}
+
+  - id: imports
+    name: "Импорт, пошлины, санкции"
+    min_geo: none
+    categories: {econ: 3, polit: 3, tech: 2}
+    departments: [procurement, assets]
+    sign: "ограничение −"
+    base: 3
+    signal_overlap: false
+    context: ["оборудован*", "запчаст*", "топлив*", "еаэс*", "китай*", "казахстан*", "таможн*", "груз*", "транспорт*"]
+    triggers:
+      - {p: "ввоз* оборудован*", pts: 4, solo: true}
+      - {p: "санкци*", pts: 2, solo: true}
+      - {p: "таможн*", pts: 2, solo: true}
+      - {p: "пошлин*", pts: 3}
+      - {p: "импорт*", pts: 2}
+      - {p: "экспорт*", pts: 2}
+
+  - id: fuel_reagents
+    name: "Топливо и реагенты"
+    min_geo: none
+    categories: {econ: 4, tech: 1}
+    departments: [procurement, mine, zif, finance]
+    sign: "рост цены или дефицит −"
+    base: 3
+    signal_overlap: true
+    overlap_cancel: ["дефицит*", "нехват*", "перебо*", "shortage*"]
+    context: ["цен*", "подорож*", "дефицит*", "нехват*", "подешев*", "стоимост*", "price*", "shortage*"]
+    triggers:
+      - {p: "дизел*", pts: 3}
+      - {p: "гсм*", pts: 3}
+      - {p: "топлив*", pts: 3}
+      - {p: "бензин*", pts: 2}
+      - {p: "реагент*", pts: 3}
+      - {p: "взрывчатк*", pts: 3}
+
+  - id: power
+    name: "Электроэнергия"
+    min_geo: kg
+    categories: {econ: 2, polit: 1, tech: 4, nature: 2}
+    departments: [energy, zif]
+    sign: "отключения и дефицит −"
+    base: 3
+    signal_overlap: false
+    context: ["электроэнерг*", "электричеств*", "электроснабжен*", "энергосистем*"]
+    triggers:
+      - {p: "отключен*", pts: 3}
+      - {p: "дефицит*", pts: 3}
+      - {p: "тариф*", pts: 2}
+      - {p: "ограничен*", pts: 2}
+      - {p: "авари*", pts: 3}
+      - {p: "веерн*", pts: 4, solo: true}
+      - {p: "токтогул*", pts: 3, solo: true}
+      - {p: "маловод*", pts: 3, solo: true}
+      - {p: "энергодефицит*", pts: 4, solo: true}
+
+  - id: roads
+    name: "Дороги и перевалы"
+    min_geo: kg
+    categories: {econ: 1, social: 1, tech: 4, nature: 3}
+    departments: [procurement, camp, safety]
+    sign: "закрытие −, возобновление и ремонт +"
+    base: 3
+    signal_overlap: false
+    context: ["закры*", "перекры*", "лавин*", "снегопад*", "ремонт*", "ограничен*", "движени*", "заблокир*", "селев*", "гололед*", "метел*", "возобнов*"]
+    triggers:
+      - {p: "перевал*", pts: 2}
+      - {p: "автодорог*", pts: 2}
+      - {p: "трасс*", pts: 2}
+      - {p: "дорога", pts: 1}
+      - {p: "тоо-аш*", pts: 3, solo: true}
+      - {p: "отмок*", pts: 3, solo: true}
+      - {p: "бишкек-талас*", pts: 4, solo: true}
+      - {p: "бишкек талас*", pts: 4, solo: true}
+
+  - id: natural_disaster
+    name: "Природные ЧС"
+    min_geo: kg
+    categories: {social: 1, tech: 2, nature: 5}
+    departments: [geotech, safety, mine, camp]
+    sign: "−"
+    base: 4
+    signal_overlap: true
+    overlap_cancel: ["перекры*", "закры*", "ущерб*", "пострада*", "погиб*", "разруш*", "эвакуац*", "заблокир*", "обрушил*"]
+    triggers:
+      - {p: "землетряс*", pts: 3}
+      - {p: "сейсмическ*", pts: 2}
+      - {p: "сель", pts: 3}
+      - {p: "селев*", pts: 3}
+      - {p: "оползн*", pts: 3}
+      - {p: "паводк*", pts: 3}
+      - {p: "наводнен*", pts: 3}
+      - {p: "лавин*", pts: 3}
+      - {p: "снегопад*", pts: 2}
+      - {p: "мороз*", pts: 2}
+      - {p: "метел*", pts: 2}
+      - {p: "штормов* предупрежден*", pts: 3}
+      - {p: "стихийн*", pts: 3}
+      - {p: "чрезвычайн* ситуаци*", pts: 3}
+      - {p: "мчс*", pts: 2}
+
+  - id: communities
+    name: "Местные сообщества"
+    min_geo: talas
+    categories: {polit: 2, social: 5}
+    departments: [gr_pr, management, security]
+    sign: "протест −, сотрудничество +"
+    base: 4
+    signal_overlap: false
+    triggers:
+      - {p: "протест*", pts: 3}
+      - {p: "митинг*", pts: 3}
+      - {p: "жител*", pts: 2}
+      - {p: "сельчан*", pts: 2}
+
+  - id: ecology
+    name: "Экология и хвосты"
+    min_geo: none
+    categories: {polit: 3, social: 3, tech: 1, nature: 3}
+    departments: [ecology, geotech, gr_pr]
+    sign: "−"
+    base: 3
+    signal_overlap: false
+    context: ["рудник*", "месторожден*", "золот*", "горнодобыв*", "добыч*", "хвост*", "цианид*"]
+    triggers:
+      - {p: "хвостохранилищ*", pts: 4, solo: true}
+      - {p: "цианид*", pts: 3, solo: true}
+      - {p: "cyanide*", pts: 3, solo: true}
+      - {p: "tailing*", pts: 4, solo: true}
+      - {p: "рекультивац*", pts: 3, solo: true}
+      - {p: "экологическ* проверк*", pts: 3, solo: true}
+      - {p: "утечк*", pts: 2}
+      - {p: "загрязнен*", pts: 2}
+      - {p: "экологическ*", pts: 1}
+
+  - id: labor
+    name: "Труд и кадры"
+    min_geo: kg
+    categories: {econ: 1, polit: 1, social: 4}
+    departments: [hr]
+    sign: "отток −, подготовка кадров +"
+    base: 2
+    signal_overlap: false
+    context: ["горн*", "рудник*", "золот*", "добыч*", "вахт*", "отрасл*"]
+    triggers:
+      - {p: "зарплат*", pts: 1}
+      - {p: "миграци*", pts: 1}
+      - {p: "профсоюз*", pts: 2}
+      - {p: "колледж*", pts: 1}
+      - {p: "кадр*", pts: 1}
+      - {p: "вахтов*", pts: 2, solo: true}
+      - {p: "горняк*", pts: 2, solo: true}
+      - {p: "отток* специалист*", pts: 3, solo: true}
+      - {p: "трудов* кодекс*", pts: 3, solo: true}
+
+  - id: tech_it
+    name: "Технологии и ИТ"
+    min_geo: none
+    categories: {tech: 4}
+    departments: [it, data, zif]
+    sign: "атака −, технология +"
+    base: 2
+    signal_overlap: false
+    context: ["промышленн*", "горн*", "энергетик*", "компани*", "кыргыз*", "регион*", "предприяти*"]
+    triggers:
+      - {p: "кибератак*", pts: 3}
+      - {p: "хакер*", pts: 3}
+      - {p: "кибербезопасн*", pts: 2}
+      - {p: "автоматизац*", pts: 1}
+      - {p: "беспилотн*", pts: 1}
+      - {p: "технологи* извлечен*", pts: 4, solo: true}
+      - {p: "leach*", pts: 3, solo: true}
+
+  - id: health
+    name: "Здоровье и эпидемии"
+    min_geo: kg
+    categories: {social: 2, nature: 4}
+    departments: [medical, hr, camp]
+    sign: "−"
+    base: 3
+    signal_overlap: false
+    context: ["заболеван*", "инфекци*", "вирус*", "отравлен*"]
+    triggers:
+      - {p: "вспышк*", pts: 2}
+      - {p: "эпидеми*", pts: 3, solo: true}
+      - {p: "карантин*", pts: 3, solo: true}
+      - {p: "грипп*", pts: 2, solo: true}
+      - {p: "заболеваемост*", pts: 2, solo: true}
+      - {p: "ковид*", pts: 2, solo: true}
+
+  - id: peers
+    name: "Отрасль (коллеги)"
+    min_geo: none
+    categories: {econ: 2, polit: 1, social: 1, tech: 1}
+    departments: [management, safety]
+    sign: "по событию"
+    base: 1
+    signal_overlap: false
+    context: ["рудник*", "шахт*", "карьер*", "горн*"]
+    triggers:
+      - {p: "кумтор*", pts: 2, solo: true}
+      - {p: "кыргызалтын*", pts: 3, solo: true}
+      - {p: "горнодобывающ*", pts: 3, solo: true}
+      - {p: "золотодобыв*", pts: 3, solo: true}
+      - {p: "рудник*", pts: 2, solo: true}
+      - {p: "mining*", pts: 2, solo: true}
+      - {p: "авари*", pts: 3}
+
+  - id: partners
+    name: "Партнёры и соцпроекты"
+    min_geo: kg
+    categories: {econ: 1, polit: 1, social: 3, tech: 1}
+    departments: [management, gr_pr, energy]
+    sign: "+"
+    base: 2
+    signal_overlap: false
+    context: ["гэс*", "электростанц*", "энерг*", "кыргыз*", "проект*", "строительств*"]
+    triggers:
+      - {p: "росатом*", pts: 2}
+      - {p: "меморандум*", pts: 1}
+      - {p: "крсу*", pts: 2, solo: true}
+
+  - id: theft
+    name: "Безопасность"
+    min_geo: kg
+    categories: {social: 3}
+    departments: [security]
+    sign: "−"
+    base: 2
+    signal_overlap: false
+    context: ["золот*", "рудник*", "месторожден*", "груз*", "охран*", "инкассатор*"]
+    triggers:
+      - {p: "хищен*", pts: 2}
+      - {p: "краж*", pts: 2}
+      - {p: "нападени*", pts: 2}
+      - {p: "незаконн* добыч*", pts: 3, solo: true}
