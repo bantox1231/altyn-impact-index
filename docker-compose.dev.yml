@@ -1,0 +1,10 @@
+# Режим разработки: код и конфиги с диска, перезапуск при правках.
+# Запуск: docker compose -f docker-compose.yml -f docker-compose.dev.yml up
+# (файл НЕ называется docker-compose.override.yml, иначе Docker применит его и у жюри)
+services:
+  app:
+    command: uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+    volumes:
+      - ./app:/app/app
+      - ./config:/app/config
+      - ./tests:/app/tests

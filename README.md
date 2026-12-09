@@ -68,6 +68,14 @@ python -m app.cli export-seed      # перезапишет data/seed/*.jsonl.gz
 
 Тесты: `pytest -q`.
 
+Docker в режиме разработки (код и конфиги с диска, перезапуск при правках, без пересборки образа):
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
+```
+
+После изменения определения языка: `python -m app.cli relang`.
+
 ## Как устроено
 
 ```
