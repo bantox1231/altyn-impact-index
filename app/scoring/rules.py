@@ -23,6 +23,8 @@ class Entry:
     pts: float
     level: GeoLevel | None = None
     note: str = ""
+    needs: tuple = ()      # второй сигнал: запись считается, только если найден один из них
+    channel: str = ""      # для ky_emergency: к какому каналу относится
 
 
 @dataclass(frozen=True)
@@ -54,6 +56,7 @@ class Rules:
     geo: tuple
     blacklist: tuple
     ky_emergency: tuple
+    foreign: tuple
     channels: tuple
     departments: dict  # id -> name
 
@@ -82,7 +85,14 @@ def _entries(cfg: dict, section: str, with_level: bool = False) -> tuple:
             level = _geo_level(e.get("level", ""), where)
             if level not in GEO_SECTION_LEVELS:
                 raise ValueError(f"{where}: уровень {level.value!r} здесь не допускается")
-        out.append(Entry(compile_pattern(e["p"]), _number(e["pts"], where), level, e.get("note", "")))
+        out.append(Entry(
+            pat=compile_pattern(e["p"]),
+            pts=_number(e["pts"], where),
+            level=level,
+            note=e.get("note", ""),
+            needs=tuple(compile_pattern(n) for n in e.get("needs") or []),
+            channel=e.get("channel", ""),
+        ))
     return tuple(out)
 
 
@@ -135,11 +145,17 @@ def load_rules() -> Rules:
     if len(set(ids)) != len(ids):
         raise ValueError("relevance.yaml: повторяющиеся id каналов")
 
+    ky = _entries(cfg, "ky_emergency")
+    for e in ky:
+        if e.channel and e.channel not in ids:
+            raise ValueError(f"ky_emergency: канала {e.channel!r} нет в channels")
+
     return Rules(
         whitelist=_entries(cfg, "whitelist"),
         geo=_entries(cfg, "geo", with_level=True),
         blacklist=_entries(cfg, "blacklist"),
-        ky_emergency=_entries(cfg, "ky_emergency"),
+        ky_emergency=ky,
+        foreign=tuple(compile_pattern(p) for p in cfg.get("foreign") or []),
         channels=channels,
         departments=departments,
     )

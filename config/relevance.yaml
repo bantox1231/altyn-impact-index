@@ -15,9 +15,10 @@ whitelist:
 # География. level — значение GeoLevel
 geo:
   # район рудника, Кара-Ой, перевалы
-  - {level: mine,   p: "кара-о*",          pts: 4}
+  - {level: mine,   p: "кара-о*",          pts: 4, needs: ["талас*", "джеру*", "рудник*", "перевал*", "месторожден*", "золот*", "шумкар-у*", "горн*"]}
   - {level: mine,   p: "шумкар-у*",        pts: 4}
   - {level: mine,   p: "тоо-аш*",          pts: 4}
+  - {level: mine,   p: "төө-аш*",          pts: 4, note: "кыргызское написание"}
   - {level: mine,   p: "отмок*",           pts: 4}
   - {level: mine,   p: "суусамыр*",        pts: 3}
   - {level: mine,   p: "бишкек-талас*",    pts: 4, note: "дефис: один токен"}
@@ -29,10 +30,35 @@ geo:
   - {level: talas,  p: "манасск* район",   pts: 3}
   - {level: talas,  p: "сулуу-маймак*",    pts: 3}
   - {level: talas,  p: "жоон-добо*",       pts: 3}
-  # страна
+  # страна и органы власти
   - {level: kg,     p: "кыргыз*",          pts: 1}
-  - {level: kg,     p: "бишкек*",          pts: 1}
+  - {level: kg,     p: "киргиз*",          pts: 1}
   - {level: kg,     p: "kyrgyz*",          pts: 1}
+  - {level: kg,     p: "бишкек*",          pts: 1}
+  - {level: kg,     p: "кр",               pts: 1, note: "аббревиатура КР, по лемме"}
+  - {level: kg,     p: "жогорку кенеш*",   pts: 1}
+  - {level: kg,     p: "кабмин*",          pts: 1}
+  - {level: kg,     p: "жапаров*",         pts: 1}
+  - {level: kg,     p: "минтранс*",        pts: 1}
+  - {level: kg,     p: "мчс*",             pts: 1}
+  - {level: kg,     p: "кумтор*",          pts: 1}
+  - {level: kg,     p: "кыргызалтын*",     pts: 1}
+  - {level: kg,     p: "нбкр",             pts: 2}
+  - {level: kg,     p: "нацбанк*",         pts: 1}
+  - {level: kg,     p: "сом",              pts: 1, note: "по лемме"}
+  # регионы и города
+  - {level: kg,     p: "джалал-абад*",     pts: 1}
+  - {level: kg,     p: "жалал-абад*",      pts: 1}
+  - {level: kg,     p: "ошск*",            pts: 1}
+  - {level: kg,     p: "ош",               pts: 1}
+  - {level: kg,     p: "оше",              pts: 1}
+  - {level: kg,     p: "баткен*",          pts: 1}
+  - {level: kg,     p: "нарын*",           pts: 1}
+  - {level: kg,     p: "иссык-кул*",       pts: 1}
+  - {level: kg,     p: "ысык-көл*",        pts: 1}
+  - {level: kg,     p: "балыкчы*",         pts: 1}
+  - {level: kg,     p: "токтогул*",        pts: 1}
+  - {level: kg,     p: "перевал*",         pts: 1, note: "допущение: в КР-новостях перевалы почти всегда кыргызские"}
   # ЕАЭС и Центральная Азия
   - {level: eaeu_ca, p: "еаэс*",           pts: 1}
   - {level: eaeu_ca, p: "казахстан*",      pts: 0.5}
@@ -41,9 +67,7 @@ geo:
   - {level: eaeu_ca, p: "китай*",          pts: 0.5}
   - {level: eaeu_ca, p: "kazakhstan*",     pts: 0.5}
   - {level: eaeu_ca, p: "china",           pts: 0.5}
-  - {level: kg,     p: "сом",             pts: 1, note: "по лемме; рыба-сом не страшна"}
-  - {level: kg,     p: "нбкр",            pts: 2}
-  - {level: kg,     p: "нацбанк*",        pts: 1}
+
 
 # Чёрный список: штраф, но он никогда не отменяет whitelist
 blacklist:
@@ -65,17 +89,21 @@ blacklist:
   - {p: "кинопремьер*", pts: -4}
   - {p: "медал*",       pts: -3, note: "золотая медаль"}
   - {p: "горнолыжн*",   pts: -3, note: "горнолыжный курорт, чтобы не ловить горн*"}
+  - {p: "последн* землетрясен*", pts: -3, note: "страницы-агрегаторы"}
+  - {p: "1с*",          pts: -3, note: "бухгалтерия"}
+  - {p: "бухгалтер*",   pts: -3}
 
 # Кыргызский: применяется только к новостям с lang = "ky".
 # ЧЕРНОВИК: орфографию проверить с кыргызоговорящим человеком.
 ky_emergency:
-  - {p: "жер титирөө*",  pts: 3, note: "землетрясение"}
-  - {p: "көчкү*",        pts: 3, note: "лавина, оползень"}
-  - {p: "сел*",          pts: 3, note: "сель; применять только при lang=ky"}
-  - {p: "суу ташкын*",   pts: 3, note: "паводок"}
-  - {p: "өзгөчө кырдаал*", pts: 3, note: "чрезвычайная ситуация"}
-  - {p: "жол жабыл*",    pts: 3, note: "дорога закрыта"}
-  - {p: "бороон*",       pts: 2, note: "буря"}
+  - {p: "жер титирөө*",    pts: 3, channel: natural_disaster, note: "землетрясение"}
+  - {p: "көчкү*",          pts: 3, channel: natural_disaster, note: "лавина, оползень"}
+  - {p: "сел*",            pts: 3, channel: natural_disaster, note: "сель, только при lang=ky"}
+  - {p: "суу ташкын*",     pts: 3, channel: natural_disaster, note: "паводок"}
+  - {p: "өзгөчө кырдаал*", pts: 3, channel: natural_disaster, note: "чрезвычайная ситуация"}
+  - {p: "бороон*",         pts: 2, channel: natural_disaster, note: "буря"}
+  - {p: "жол жабыл*",      pts: 3, channel: roads, note: "дорога закрыта"}
+  - {p: "ашуу* жабыл*",    pts: 3, channel: roads, note: "перевал закрыт"}
   
 channels:
   - id: gold_price
@@ -184,13 +212,17 @@ channels:
     sign: "отключения и дефицит −"
     base: 3
     signal_overlap: false
-    context: ["электроэнерг*", "электричеств*", "электроснабжен*", "энергосистем*"]
+    context: ["электр*", "энергосистем*", "энергетик*", "свет", "квт*", "kwh", "electricity"]
     triggers:
-      - {p: "отключен*", pts: 3}
+      - {p: "отключ*", pts: 3}
       - {p: "дефицит*", pts: 3}
+      - {p: "deficit*", pts: 3}
       - {p: "тариф*", pts: 2}
       - {p: "ограничен*", pts: 2}
+      - {p: "лимит*", pts: 2}
+      - {p: "урез*", pts: 2}
       - {p: "авари*", pts: 3}
+      - {p: "электроснабжен*", pts: 2, solo: true}
       - {p: "веерн*", pts: 4, solo: true}
       - {p: "токтогул*", pts: 3, solo: true}
       - {p: "маловод*", pts: 3, solo: true}
@@ -214,6 +246,7 @@ channels:
       - {p: "отмок*", pts: 3, solo: true}
       - {p: "бишкек-талас*", pts: 4, solo: true}
       - {p: "бишкек талас*", pts: 4, solo: true}
+      - {p: "төө-аш*", pts: 3, solo: true}
 
   - id: natural_disaster
     name: "Природные ЧС"
@@ -376,3 +409,32 @@ channels:
       - {p: "краж*", pts: 2}
       - {p: "нападени*", pts: 2}
       - {p: "незаконн* добыч*", pts: 3, solo: true}
+
+# Пороги по типу источника: ниже low релевантность 0, между low и high серая зона
+# (confidence = low), выше high уверенно. Значения стартовые, подберём по разметке.
+thresholds:
+  narrow:  {low: 1.5, high: 3.0}
+  general: {low: 3.0, high: 5.0}
+  search:  {low: 2.5, high: 4.5}
+  manual:  {low: 2.0, high: 4.0}
+
+# Границы релевантности 2 и 3 по сумме баллов
+levels: {r2: 5.0, r3: 9.0}
+
+# Источники из Кыргызстана (подстрока в имени источника, строчными):
+# географию КР они получают по умолчанию, если в тексте нет другой
+implicit_kg_sources: ["24.kg", "tazabek", "kaktus", "kabar", "sputnik", "azattyk", "азаттык", "akipress", "mchs"]
+
+# Бонус от запроса, которым найдена новость. needs_other: true означает,
+# что бонус даётся только если текст уже набрал баллы сам
+found_by:
+  - {contains: "джеруй",       pts: 2, needs_other: false}
+  - {contains: "альянс алтын", pts: 2, needs_other: false}
+  - {contains: "талас",        pts: 1, needs_other: true}
+  - {contains: "кара-ой",      pts: 1, needs_other: true}
+
+# Зарубежные места: если нет ни одного места из КР, новость не получает
+# географию КР по источнику, а каналы с min_geo: kg не засчитываются
+foreign: ["япони*", "турци*", "иран*", "пакистан*", "индонези*", "мексик*", "чили*", "перу*",
+          "сша*", "украин*", "израил*", "сири*", "непал*", "филиппин*", "тайван*",
+          "japan*", "turkey", "indonesia*", "mexico", "chile"]
