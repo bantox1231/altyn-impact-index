@@ -1,0 +1,80 @@
+# Пороги, по которым числовые показатели превращаются в события («сигналы»).
+# Сигнал попадает в ленту и в индекс как обычное событие: влияние -5..+5, категория, подразделения.
+# Знак: + возможность для компании, - риск.
+
+# Изменение цены за окно (в процентах). impact = знак * min(cap, floor(|изменение| / step))
+market:
+  - series: gold_usd_oz
+    name: "Золото"
+    window_days: 7
+    step_pct: 2.0        # каждые 2% = 1 балл
+    cap: 4
+    sign: 1              # золото дорожает -> выручка растёт
+    category: econ
+    departments: ["Финансы и экономика", "Руководство компании"]
+  - series: brent_usd_bbl
+    name: "Нефть Brent (прокси цены дизеля)"
+    window_days: 7
+    step_pct: 5.0
+    cap: 3
+    sign: -1             # нефть дорожает -> топливо и логистика дороже
+    category: econ
+    departments: ["Закупки и логистика", "Финансы и экономика"]
+  - series: fx_USD_KGS
+    name: "Курс доллара к сому"
+    window_days: 7
+    step_pct: 2.0
+    cap: 2
+    sign: 1              # сом слабеет -> выручка в долларах весит больше; импорт дороже, поэтому эффект ограничен
+    category: econ
+    departments: ["Финансы и экономика", "Закупки и логистика"]
+
+# Погода: дневные значения в точках из points.yaml. Правило срабатывает на самый сильный порог.
+weather:
+  - var: snowfall_sum
+    points: [too_ashuu, otmok]
+    name: "Снегопад на перевале"
+    unit: "см"
+    direction: above
+    levels: [{at: 10, impact: -2}, {at: 20, impact: -3}, {at: 40, impact: -4}]
+    category: tech
+    departments: ["Закупки и логистика", "Вахтовый посёлок и административно-хозяйственная часть"]
+  - var: snowfall_sum
+    points: [mine]
+    name: "Снегопад на руднике"
+    unit: "см"
+    direction: above
+    levels: [{at: 15, impact: -2}, {at: 30, impact: -3}, {at: 50, impact: -4}]
+    category: nature
+    departments: ["Рудник (карьер и подземная добыча)", "Охрана труда и промышленная безопасность"]
+  - var: temperature_2m_min
+    points: [mine]
+    name: "Мороз на руднике"
+    unit: "°C"
+    direction: below
+    levels: [{at: -28, impact: -1}, {at: -32, impact: -2}, {at: -38, impact: -3}]
+    category: nature
+    departments: ["Рудник (карьер и подземная добыча)", "Дирекция по техническому состоянию активов", "Охрана труда и промышленная безопасность"]
+  - var: wind_gusts_10m_max
+    points: [mine, too_ashuu, otmok]
+    name: "Сильный ветер"
+    unit: "км/ч"
+    direction: above
+    levels: [{at: 70, impact: -2}, {at: 90, impact: -3}]
+    category: nature
+    departments: ["Охрана труда и промышленная безопасность", "Энергетика и ГЭС"]
+  - var: precipitation_sum
+    points: [zif, kara_oy]
+    name: "Сильные осадки (риск селей)"
+    unit: "мм"
+    direction: above
+    levels: [{at: 25, impact: -2}, {at: 40, impact: -3}]
+    category: nature
+    departments: ["Геотехническая служба", "Экология"]
+
+# Землетрясения: magnitude + расстояние до рудника
+quakes:
+  - {min_mag: 4.0, max_km: 150, impact: -2}
+  - {min_mag: 5.0, max_km: 150, impact: -4}
+  - {min_mag: 6.0, max_km: 300, impact: -5}
+quake_departments: ["Геотехническая служба", "Охрана труда и промышленная безопасность", "Рудник (карьер и подземная добыча)"]

@@ -58,6 +58,9 @@ def load_seed(seed_dir: Path | None = None) -> tuple[int, int]:
                     d["meta"] = json.loads(d["meta"]) if d.get("meta") else {}
                     inds.append(Indicator(**d))
                 n_ind = db.upsert_indicators(conn, inds)
+    from .pipeline import rebuild_signals
+
+    rebuild_signals()
     return n_news, n_ind
 
 

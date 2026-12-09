@@ -42,6 +42,7 @@ def main() -> None:
     sub.add_parser("export-seed")
     sub.add_parser("load-seed")
     sub.add_parser("rescore")
+    sub.add_parser("signals")
     sub.add_parser("stats")
     a = p.parse_args()
 
@@ -65,6 +66,11 @@ def main() -> None:
         print(f"снимок загружен: новостей {n}, точек показателей {m}")
     elif a.cmd == "rescore":
         print("переоценено новостей:", pipeline.rescore_all())
+    elif a.cmd == "signals":
+        print("сигналов из показателей:", pipeline.rebuild_signals())
+        with db.get_conn() as conn:
+            for r in conn.execute("SELECT ts, impact, title FROM signals ORDER BY ts DESC LIMIT 25"):
+                print(f"  {r['ts'][:10]}  {r['impact']:+d}  {r['title']}")
     elif a.cmd == "stats":
         _stats()
 

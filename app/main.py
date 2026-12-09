@@ -189,6 +189,25 @@ def indicators(series: str, since: str | None = None):
     return rows
 
 
+@app.get("/api/signals")
+def list_signals(since: str | None = None, kind: str | None = None, min_abs_impact: int = 1,
+                 include_forecast: bool = True):
+    """События из показателей (золото, курс, Brent, погода, землетрясения) по порогам config/signals.yaml."""
+    sql, params = "SELECT * FROM signals WHERE ABS(impact) >= ?", [min_abs_impact]
+    if since:
+        sql += " AND ts >= ?"; params.append(since)
+    if kind:
+        sql += " AND kind = ?"; params.append(kind)
+    if not include_forecast:
+        sql += " AND forecast = 0"
+    rows = _rows(sql + " ORDER BY ts DESC, ABS(impact) DESC", tuple(params))
+    for r in rows:
+        r["departments"] = json.loads(r["departments"]) if r["departments"] else []
+        r["meta"] = json.loads(r["meta"]) if r["meta"] else {}
+        r["forecast"] = bool(r["forecast"])
+    return rows
+
+
 @app.post("/api/collect")
 def trigger_collect(indicators_too: bool = True):
     """Запустить сбор вручную (в фоне)."""

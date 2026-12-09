@@ -58,6 +58,23 @@ CREATE TABLE IF NOT EXISTS scored_events (
     scored_at            TEXT
 );
 
+-- События из показателей по порогам (config/signals.yaml); пересчитываются целиком
+CREATE TABLE IF NOT EXISTS signals (
+    id          TEXT PRIMARY KEY,
+    ts          TEXT NOT NULL,
+    series      TEXT,
+    kind        TEXT,
+    value       REAL,
+    impact      INTEGER,
+    category    TEXT,
+    title       TEXT,
+    explanation TEXT,
+    departments TEXT,
+    forecast    INTEGER DEFAULT 0,
+    meta        TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_signals_ts ON signals(ts);
+
 CREATE TABLE IF NOT EXISTS collector_runs (
     id          INTEGER PRIMARY KEY AUTOINCREMENT,
     collector   TEXT,

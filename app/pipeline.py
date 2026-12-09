@@ -9,7 +9,7 @@ from typing import Iterable
 from . import db, scoring
 from .collectors import build_collectors
 from .config import settings
-from .indicators import FETCHERS
+from .indicators import FETCHERS, signals
 from .models import NewsItem
 from .processing import fulltext
 from .processing.clean import detect_lang, strip_html
@@ -112,7 +112,20 @@ def collect_indicators(days: int = 7, only: set[str] | None = None) -> int:
             log.info("indicators %s: %d points", name, len(items))
         except Exception as e:
             log.warning("indicators %s failed: %s: %s", name, type(e).__name__, e)
+    rebuild_signals()
     return total
+
+
+def rebuild_signals() -> int:
+    """Пересчитать события из показателей по порогам config/signals.yaml."""
+    try:
+        with db.get_conn() as conn:
+            n = signals.rebuild(conn)
+        log.info("signals rebuilt: %d", n)
+        return n
+    except Exception:
+        log.exception("signals rebuild failed")
+        return 0
 
 
 def rescore_all() -> int:
