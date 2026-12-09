@@ -12,15 +12,18 @@ CFG = {
 }
 
 
+NOW = utcnow()  # одно «сейчас» на все тесты: иначе событие может оказаться «в будущем» на микросекунды
+
+
 def _news(i, impact, cat, days_ago=0, overlap=False):
     cats = {c: 0 for c in CATS}
     cats[cat] = 4
-    return Event(id=f"n{i}", kind="news", ts=utcnow() - timedelta(days=days_ago), title=f"n{i}", impact=impact,
+    return Event(id=f"n{i}", kind="news", ts=NOW - timedelta(days=days_ago), title=f"n{i}", impact=impact,
                  categories=cats, reliability=1.0, overlap=overlap, half_life=3)
 
 
 def test_contributions_sum_to_index():
-    now = utcnow()
+    now = NOW
     events = [_news(1, -4, "nature"), _news(2, 2, "econ", 1), _news(3, -1, "polit", 2),
               Event(id="s1", kind="signal", ts=now - timedelta(days=1), title="s", impact=-3,
                     categories={c: (5 if c == "tech" else 0) for c in CATS}, half_life=2.5)]
@@ -31,7 +34,7 @@ def test_contributions_sum_to_index():
 
 
 def test_old_events_fade_and_overlap_counts_less():
-    now = utcnow()
+    now = NOW
     fresh = indexer.compute([_news(1, -4, "nature")], now, CFG)["value"]
     old = indexer.compute([_news(1, -4, "nature", days_ago=12)], now, CFG)["value"]
     dup = indexer.compute([_news(1, -4, "nature", overlap=True)], now, CFG)["value"]
