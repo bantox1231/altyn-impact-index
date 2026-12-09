@@ -78,8 +78,8 @@ def market_signals(conn: sqlite3.Connection, rules: list[dict]) -> list[Signal]:
                     id=f"{r['series']}:{ts[:10]}", ts=ts[:10], series=r["series"], kind="market", value=v,
                     impact=impact, category=r["category"], departments=r["departments"],
                     title=f"{r['name']}: {_fmt(pct)}% за {r['window_days']} дней",
-                    explanation=(f"{r['name']} {verb} на {abs(pct):.1f}% за {r['window_days']} дней "
-                                 f"(порог {r['step_pct']}% на балл). Влияние {impact:+d}: "
+                    explanation=(f"{r['name']} {verb} на {_num(abs(pct))}% за {r['window_days']} дней "
+                                 f"(каждые {_num(r['step_pct'])}% — один балл). Влияние {_num(impact) if impact < 0 else '+' + str(impact)}: "
                                  f"{'возможность' if impact > 0 else 'риск'} для компании."),
                     meta={"change_pct": round(pct, 2), "base": base},
                 ))

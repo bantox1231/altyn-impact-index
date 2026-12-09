@@ -15,8 +15,8 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import db, pipeline, seed
-from .config import settings
+from . import db, indexer, pipeline, seed
+from .config import load_yaml, settings
 from .models import NewsItem
 from .utils import to_iso, utcnow
 
@@ -55,7 +55,20 @@ def _rows(sql: str, params: tuple = ()) -> list[dict]:
 
 @app.get("/", include_in_schema=False)
 def index():
+    """Экран руководителя."""
     return FileResponse(STATIC / "index.html")
+
+
+@app.get("/debug", include_in_schema=False)
+def debug_page():
+    """Служебная страница: сырые новости и показатели."""
+    return FileResponse(STATIC / "debug.html")
+
+
+@app.get("/api/departments")
+def departments():
+    """Справочник подразделений и категорий (config/departments.yaml)."""
+    return load_yaml("departments.yaml")
 
 
 @app.get("/api/health")
@@ -208,6 +221,46 @@ def list_signals(since: str | None = None, kind: str | None = None, min_abs_impa
         r["meta"] = json.loads(r["meta"]) if r["meta"] else {}
         r["forecast"] = bool(r["forecast"])
     return rows
+
+
+@app.get("/api/index")
+def get_index(days: int = 30):
+    """Текущий индекс, зона, подындексы по категориям, что подняло/опустило, история за N дней."""
+    with db.get_conn() as conn:
+        return indexer.index_report(conn, days=min(max(days, 7), 90))
+
+
+@app.get("/api/feed")
+def feed(days: int = 7, limit: int = 100, min_abs_impact: int = 1):
+    """Лента событий за период: оценённые новости + сигналы из показателей, по силе влияния."""
+    since = to_iso(utcnow() - timedelta(days=days))
+    out = []
+    news_rows = _rows(
+        """SELECT s.*, n.title, n.url, n.source, n.source_type, n.published_at
+           FROM scored_events s JOIN news n ON n.id = s.news_id
+           WHERE n.is_primary = 1 AND ABS(s.impact) >= ? AND n.published_at >= ?
+             AND (s.relevance > 0 OR n.source_type = 'manual')""", (min_abs_impact, since))
+    for r in news_rows:
+        r = _decode_scored(r)
+        out.append({
+            "id": r["news_id"], "kind": "news", "ts": r["published_at"], "title": r["title"],
+            "impact": r["impact"], "tone": r["tone"], "categories": r.get("categories") or {},
+            "departments": r.get("departments") or [], "explanation": r.get("explanation_llm") or r.get("explanation_template") or "",
+            "source": r["source"], "source_type": r["source_type"], "url": r["url"],
+            "relevance": r["relevance"], "confidence": r["relevance_confidence"],
+            "overlaps_signal": r["overlaps_signal"], "forecast": False,
+        })
+    for r in list_signals(since=since[:10], min_abs_impact=min_abs_impact):
+        out.append({
+            "id": r["id"], "kind": "signal", "ts": r["ts"], "title": r["title"], "impact": r["impact"],
+            "tone": "positive" if r["impact"] > 0 else "negative",
+            "categories": {r["category"]: min(5, abs(r["impact"]) + 1)}, "departments": r["departments"],
+            "explanation": r["explanation"], "source": r["kind"], "source_type": "indicator", "url": "",
+            "relevance": 3, "confidence": "high", "overlaps_signal": False, "forecast": r["forecast"],
+        })
+    out.sort(key=lambda e: e["ts"] or "", reverse=True)
+    out.sort(key=lambda e: abs(e["impact"]), reverse=True)  # сортировка стабильная: при равной силе свежие выше
+    return out[:limit]
 
 
 @app.post("/api/collect")
