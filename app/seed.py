@@ -24,7 +24,9 @@ def export_seed(seed_dir: Path | None = None) -> tuple[int, int]:
     seed_dir = seed_dir or settings.seed_dir
     seed_dir.mkdir(parents=True, exist_ok=True)
     with db.get_conn() as conn:
-        news = conn.execute(f"SELECT {', '.join(NEWS_COLUMNS)} FROM news ORDER BY published_at").fetchall()
+        # ручной ввод (проверочные новости) в снимок архива не кладём
+        news = conn.execute(f"SELECT {', '.join(NEWS_COLUMNS)} FROM news WHERE source_type != 'manual' "
+                            "ORDER BY published_at").fetchall()
         inds = conn.execute("SELECT series, ts, value, unit, source, meta FROM indicators ORDER BY series, ts").fetchall()
     with gzip.open(seed_dir / NEWS_FILE, "wt", encoding="utf-8") as f:
         for r in news:

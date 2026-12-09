@@ -11,3 +11,6 @@ data/*.db
 data/*.db-*
 data/db/
 data_test/
+
+# Личный override для разработки (Docker применяет его автоматически, поэтому не коммитим)
+docker-compose.override.yml

@@ -43,6 +43,7 @@ def main() -> None:
     sub.add_parser("load-seed")
     sub.add_parser("rescore")
     sub.add_parser("signals")
+    sub.add_parser("relang")
     sub.add_parser("stats")
     a = p.parse_args()
 
@@ -71,8 +72,25 @@ def main() -> None:
         with db.get_conn() as conn:
             for r in conn.execute("SELECT ts, impact, title FROM signals ORDER BY ts DESC LIMIT 25"):
                 print(f"  {r['ts'][:10]}  {r['impact']:+d}  {r['title']}")
+    elif a.cmd == "relang":
+        _relang()
     elif a.cmd == "stats":
         _stats()
+
+
+def _relang() -> None:
+    """Пересчитать язык новостей текущим detect_lang (после его изменения)."""
+    from .processing.clean import detect_lang
+
+    changed = {}
+    with db.get_conn() as conn:
+        for r in conn.execute("SELECT id, title, text, lang FROM news").fetchall():
+            new = detect_lang(f"{r['title'] or ''} {r['text'] or ''}")
+            if new != r["lang"] and new != "other":
+                conn.execute("UPDATE news SET lang = ? WHERE id = ?", (new, r["id"]))
+                key = f"{r['lang']} -> {new}"
+                changed[key] = changed.get(key, 0) + 1
+    print("изменено:", changed or "ничего")
 
 
 def _stats() -> None:
