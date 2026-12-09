@@ -1,0 +1,59 @@
+# Источники новостей и показателей.
+# source_type: narrow (узкие/профильные) | general (общие ленты) | search (поиск) | manual (ручной ввод)
+# reliability: 0..1 — надёжность источника, используется в индексе
+
+rss:
+  - {name: 24.kg,        url: "https://24.kg/rss/",                                   source_type: general, reliability: 0.8}
+  - {name: tazabek,      url: "https://www.tazabek.kg/rss/",                          source_type: narrow,  reliability: 0.8}
+  - {name: kaktus,       url: "https://kaktus.media/?rss",                            source_type: general, reliability: 0.8}
+  - {name: kabar,        url: "https://kabar.kg/rss/",                                source_type: general, reliability: 0.9}
+  # economist.kg отключён: сайт отдаёт программам антибот-страницу вместо RSS
+  # - {name: economist.kg, url: "https://economist.kg/feed/",                         source_type: narrow,  reliability: 0.8}
+  - {name: sputnik.kg,   url: "https://ru.sputnik.kg/export/rss2/archive/index.xml",  source_type: general, reliability: 0.7}
+  - {name: azattyk,      url: "https://rus.azattyk.org/api/zororl-vomx-tpeptpq",      source_type: general, reliability: 0.8}
+  - {name: mining.com,   url: "https://www.mining.com/feed/",                         source_type: narrow,  reliability: 0.8}
+
+# Публичная веб-версия t.me/s/<channel>, без API
+telegram:
+  - {name: mchs_kg,  channel: mchskr,   source_type: narrow,  reliability: 1.0}   # МЧС КР: ЧС, сели, лавины, дороги
+  - {name: akipress, channel: akipress, source_type: general, reliability: 0.8}   # у сайта AKIpress нет RSS
+
+google_news:
+  hl: ru
+  gl: KG
+  reliability: 0.6
+  default_window_days: 2
+  queries:
+    - "Альянс Алтын"
+    - "Джеруй"
+    - "Кара-Ой Талас"
+    - "Шумкар-Уя"
+    - "Таласская область"
+    - "перевал Тоо-Ашуу"
+    - "перевал Отмок"
+    - "закон о недрах Кыргызстан"
+    - "недропользование лицензия Кыргызстан"
+    - "хвостохранилище Кыргызстан"
+    - "цианид Кыргызстан"
+    - "золото Кыргызстан"
+    - "Кумтор"
+    - "Кыргызалтын"
+    - "Росатом ГЭС Кыргызстан"
+    - "ввоз оборудования ЕАЭС Кыргызстан"
+    - "отключения электроэнергии Кыргызстан"
+    - "Токтогульское водохранилище"
+
+gdelt:
+  reliability: 0.5
+  default_window_days: 2
+  queries:
+    - "Kyrgyzstan gold"
+    - "Kyrgyzstan mining"
+    - "Kumtor"
+    - "Kyrgyzstan electricity"
+    - "Kyrgyzstan sanctions"
+
+# Биржевые ряды (Yahoo Finance chart API). Курс USD/KGS берём у НБКР.
+market:
+  - {series: gold_usd_oz,   ticker: "GC=F", unit: "USD/oz"}
+  - {series: brent_usd_bbl, ticker: "BZ=F", unit: "USD/bbl"}   # прокси цены дизеля

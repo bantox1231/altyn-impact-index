@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Альянс Алтын — сбор данных (служебная страница)</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 24px; color: #222; }
+  h1 { font-size: 20px; } h2 { font-size: 16px; margin-top: 28px; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  td, th { border-bottom: 1px solid #eee; padding: 6px 8px; text-align: left; vertical-align: top; }
+  .muted { color: #888; } .tag { font-size: 11px; padding: 1px 6px; border-radius: 8px; background: #f2f2f2; }
+  input { padding: 4px 8px; }
+</style>
+</head>
+<body>
+<h1>Служебная страница: собранные данные</h1>
+<p class="muted">Экран руководителя будет здесь позже. API: <a href="/docs">/docs</a></p>
+<div id="stats" class="muted">загрузка…</div>
+
+<h2>Новости <input id="q" placeholder="поиск" oninput="loadNews()"></h2>
+<table><thead><tr><th>Дата</th><th>Источник</th><th>Заголовок</th></tr></thead><tbody id="news"></tbody></table>
+
+<h2>Показатели</h2>
+<table><thead><tr><th>Ряд</th><th>Точек</th><th>Период</th></tr></thead><tbody id="ind"></tbody></table>
+
+<script>
+const esc = s => (s ?? '').toString().replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function j(u) { return (await fetch(u)).json(); }
+async function loadStats() {
+  const s = await j('/api/stats');
+  document.getElementById('stats').textContent =
+    `новостей: ${s.news} (главных ${s.primary}), оценено: ${s.scored}, точек показателей: ${s.indicator_points}`;
+}
+async function loadNews() {
+  const q = document.getElementById('q').value;
+  const rows = await j('/api/news?limit=100' + (q ? '&q=' + encodeURIComponent(q) : ''));
+  document.getElementById('news').innerHTML = rows.map(r => `<tr>
+    <td class="muted">${esc((r.published_at || '').slice(0, 16).replace('T', ' '))}</td>
+    <td><span class="tag">${esc(r.source_type)}</span> ${esc(r.source)}</td>
+    <td><a href="${esc(r.url)}" target="_blank">${esc(r.title)}</a>
+        ${r.text_is_full ? '' : '<span class="tag">анонс</span>'}
+        <div class="muted">${esc((r.text_preview || '').slice(0, 200))}</div></td></tr>`).join('');
+}
+async function loadInd() {
+  const rows = await j('/api/indicators/series');
+  document.getElementById('ind').innerHTML = rows.map(r =>
+    `<tr><td>${esc(r.series)} <span class="muted">${esc(r.unit)}</span></td><td>${r.points}</td>
+     <td class="muted">${esc(r.first.slice(0,10))} … ${esc(r.last.slice(0,10))}</td></tr>`).join('');
+}
+loadStats(); loadNews(); loadInd();
+</script>
+</body>
+</html>

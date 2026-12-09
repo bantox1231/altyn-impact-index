@@ -1,0 +1,22 @@
+services:
+  app:
+    build: .
+    image: altyn-index
+    container_name: altyn-index
+    ports:
+      - "${PORT:-8000}:8000"
+    environment:
+      DB_DIR: /app/db
+      # Фоновый сбор новостей. На демо без интернета можно выключить: COLLECT_ENABLED=false
+      COLLECT_ENABLED: ${COLLECT_ENABLED:-true}
+      COLLECT_INTERVAL_MIN: ${COLLECT_INTERVAL_MIN:-30}
+      FETCH_FULLTEXT: ${FETCH_FULLTEXT:-true}
+      # При первом запуске с пустой БД загрузить снимок архива из data/seed
+      AUTO_SEED: ${AUTO_SEED:-true}
+    volumes:
+      # БД в именованном томе: переживает перезапуск и пересборку образа
+      - db-data:/app/db
+    restart: unless-stopped
+
+volumes:
+  db-data:

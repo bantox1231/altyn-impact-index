@@ -1,0 +1,200 @@
+"""FastAPI-приложение: API для экрана руководителя и для загрузки новостей жюри + фоновый сбор."""
+from __future__ import annotations
+
+import csv
+import io
+import json
+import logging
+from contextlib import asynccontextmanager
+from datetime import datetime, timedelta
+from pathlib import Path
+
+from apscheduler.schedulers.background import BackgroundScheduler
+from fastapi import FastAPI, HTTPException, UploadFile
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel
+
+from . import db, pipeline, seed
+from .config import settings
+from .models import NewsItem
+from .utils import to_iso, utcnow
+
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+log = logging.getLogger("app")
+STATIC = Path(__file__).parent / "static"
+scheduler = BackgroundScheduler(timezone="UTC")
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    db.init_db()
+    if settings.auto_seed:
+        seed.auto_seed_if_empty()
+    if settings.collect_enabled:
+        first = datetime.now() + timedelta(seconds=15)
+        scheduler.add_job(pipeline.collect_news, "interval", minutes=settings.collect_interval_min,
+                          next_run_time=first, id="news", max_instances=1, coalesce=True)
+        scheduler.add_job(pipeline.collect_indicators, "interval", minutes=60, kwargs={"days": 7},
+                          next_run_time=first, id="indicators", max_instances=1, coalesce=True)
+        scheduler.start()
+        log.info("background collection every %d min", settings.collect_interval_min)
+    yield
+    if scheduler.running:
+        scheduler.shutdown(wait=False)
+
+
+app = FastAPI(title="Индекс влияния внешней среды — Альянс Алтын", lifespan=lifespan)
+app.mount("/static", StaticFiles(directory=STATIC), name="static")
+
+
+def _rows(sql: str, params: tuple = ()) -> list[dict]:
+    with db.get_conn() as conn:
+        return [dict(r) for r in conn.execute(sql, params).fetchall()]
+
+
+@app.get("/", include_in_schema=False)
+def index():
+    return FileResponse(STATIC / "index.html")
+
+
+@app.get("/api/health")
+def health():
+    return {"status": "ok", "time": to_iso(utcnow()), "collect_enabled": settings.collect_enabled}
+
+
+@app.get("/api/stats")
+def stats():
+    with db.get_conn() as conn:
+        return {
+            "news": db.count(conn, "news"),
+            "primary": conn.execute("SELECT COUNT(*) FROM news WHERE is_primary=1").fetchone()[0],
+            "scored": db.count(conn, "scored_events"),
+            "indicator_points": db.count(conn, "indicators"),
+            "by_source_type": {r[0]: r[1] for r in conn.execute(
+                "SELECT source_type, COUNT(*) FROM news GROUP BY source_type")},
+            "last_runs": [dict(r) for r in conn.execute(
+                "SELECT collector, finished_at, items_seen, items_new, error FROM collector_runs "
+                "ORDER BY id DESC LIMIT 20")],
+        }
+
+
+LIST_COLS = ("id, url, source, source_type, found_by, published_at, lang, title, "
+             "substr(text, 1, 400) AS text_preview, text_is_full, dup_group_id, is_primary")
+
+
+@app.get("/api/news")
+def list_news(limit: int = 50, offset: int = 0, source_type: str | None = None, source: str | None = None,
+              since: str | None = None, primary_only: bool = True, q: str | None = None):
+    where, params = [], []
+    if primary_only:
+        where.append("is_primary = 1")
+    if source_type:
+        where.append("source_type = ?"); params.append(source_type)
+    if source:
+        where.append("source = ?"); params.append(source)
+    if since:
+        where.append("published_at >= ?"); params.append(since)
+    if q:
+        where.append("(title LIKE ? OR text LIKE ?)"); params += [f"%{q}%", f"%{q}%"]
+    sql = f"SELECT {LIST_COLS} FROM news"
+    if where:
+        sql += " WHERE " + " AND ".join(where)
+    sql += " ORDER BY published_at DESC LIMIT ? OFFSET ?"
+    return _rows(sql, tuple(params) + (min(limit, 500), offset))
+
+
+@app.get("/api/news/{news_id}")
+def get_news(news_id: str):
+    rows = _rows("SELECT * FROM news WHERE id = ?", (news_id,))
+    if not rows:
+        raise HTTPException(404, "news not found")
+    item = rows[0]
+    item["duplicates"] = _rows("SELECT id, source, url FROM news WHERE dup_group_id = ? AND id != ?",
+                               (item["dup_group_id"], news_id))
+    scored = _rows("SELECT * FROM scored_events WHERE news_id = ?", (news_id,))
+    item["score"] = _decode_scored(scored[0]) if scored else None
+    return item
+
+
+def _decode_scored(r: dict) -> dict:
+    for k in ("channels", "categories", "departments", "reasons"):
+        if r.get(k):
+            r[k] = json.loads(r[k])
+    return r
+
+
+class ManualNews(BaseModel):
+    title: str
+    text: str = ""
+    source: str = "manual"
+    published_at: str | None = None
+    url: str = ""
+
+
+def _ingest_manual(items: list[ManualNews]) -> list[dict]:
+    raw = [
+        NewsItem(url=m.url, source=m.source or "manual", source_type="manual", title=m.title, text=m.text,
+                 published_at=m.published_at, found_by="manual", source_reliability=1.0,
+                 text_is_full=bool(m.text))
+        for m in items
+    ]
+    with db.get_conn() as conn:
+        added = pipeline.process_items(conn, raw, fetch_full=False)
+    out = []
+    for it in raw:
+        it.ensure_id()
+        out.append(get_news(it.id) | {"is_new": it in added})
+    return out
+
+
+@app.post("/api/news")
+def add_news(item: ManualNews):
+    """Ручной ввод одной новости (например, новость от жюри). Проходит весь пайплайн и оценку."""
+    return _ingest_manual([item])[0]
+
+
+@app.post("/api/news/upload")
+async def upload_news(file: UploadFile):
+    """Загрузка CSV (колонки title,text,source,published_at,url) или JSON (список объектов)."""
+    content = (await file.read()).decode("utf-8-sig")
+    name = (file.filename or "").lower()
+    try:
+        if name.endswith(".json"):
+            data = json.loads(content)
+            data = data if isinstance(data, list) else [data]
+        else:
+            data = list(csv.DictReader(io.StringIO(content)))
+        items = [ManualNews(**{k: v for k, v in d.items() if k in ManualNews.model_fields and v is not None})
+                 for d in data]
+    except Exception as e:
+        raise HTTPException(400, f"не удалось разобрать файл: {e}")
+    return {"count": len(items), "items": _ingest_manual(items)}
+
+
+@app.get("/api/indicators/series")
+def indicator_series():
+    return _rows("SELECT series, unit, COUNT(*) AS points, MIN(ts) AS first, MAX(ts) AS last "
+                 "FROM indicators GROUP BY series ORDER BY series")
+
+
+@app.get("/api/indicators")
+def indicators(series: str, since: str | None = None):
+    sql, params = "SELECT ts, value, unit, source, meta FROM indicators WHERE series = ?", [series]
+    if since:
+        sql += " AND ts >= ?"; params.append(since)
+    rows = _rows(sql + " ORDER BY ts", tuple(params))
+    for r in rows:
+        r["meta"] = json.loads(r["meta"]) if r["meta"] else None
+    return rows
+
+
+@app.post("/api/collect")
+def trigger_collect(indicators_too: bool = True):
+    """Запустить сбор вручную (в фоне)."""
+    if not scheduler.running:
+        scheduler.start()
+    scheduler.add_job(pipeline.collect_news, id="news_manual", replace_existing=True)
+    if indicators_too:
+        scheduler.add_job(pipeline.collect_indicators, kwargs={"days": 7}, id="ind_manual", replace_existing=True)
+    return {"status": "started"}

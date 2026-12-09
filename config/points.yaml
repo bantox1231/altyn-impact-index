@@ -1,0 +1,15 @@
+# Точки для погоды (Open-Meteo) и центр поиска землетрясений (USGS).
+# ВНИМАНИЕ: координаты рудника, ЗИФ и Кара-Ой ПРИБЛИЗИТЕЛЬНЫЕ — уточнить по карте.
+# elevation — высота точки, Open-Meteo пересчитывает температуру под неё.
+
+quake_center: mine
+quake_radius_km: 300
+quake_min_magnitude: 2.5
+
+points:
+  - {id: mine,      name: "Рудник Джеруй (карьер)",           lat: 42.20, lon: 72.85, elevation: 3750}
+  - {id: zif,       name: "ЗИФ и хвостохранилище",            lat: 42.22, lon: 72.83, elevation: 1900}
+  - {id: kara_oy,   name: "Село Кара-Ой",                     lat: 42.23, lon: 72.82, elevation: 1800}
+  - {id: too_ashuu, name: "Перевал Тоо-Ашуу (Бишкек–Талас)",  lat: 42.335, lon: 73.805, elevation: 3200}
+  - {id: otmok,     name: "Перевал Отмок (Суусамыр–Талас)",   lat: 42.27, lon: 73.23, elevation: 3330}
+  - {id: talas,     name: "Город Талас",                      lat: 42.52, lon: 72.24, elevation: 1270}
