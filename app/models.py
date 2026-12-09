@@ -73,6 +73,10 @@ class ScoredEvent:
     explanation_template: str = ""
     explanation_llm: str | None = None
     is_critical: bool = False
+    # True, если новость несёт только то, что уже есть в сигналах из показателей
+    # (цена золота, курс, нефть, прогноз погоды, сам факт землетрясения).
+    # Индекс берёт такие новости с пониженным весом, чтобы не считать событие дважды.
+    overlaps_signal: bool = False
     scored_at: str | None = None
 
     def to_row(self) -> dict[str, Any]:
@@ -80,6 +84,7 @@ class ScoredEvent:
         for k in ("channels", "categories", "departments", "reasons"):
             d[k] = json.dumps(d[k], ensure_ascii=False)
         d["is_critical"] = int(self.is_critical)
+        d["overlaps_signal"] = int(self.overlaps_signal)
         return d
 
 

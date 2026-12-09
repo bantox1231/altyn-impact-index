@@ -121,6 +121,8 @@ def _decode_scored(r: dict) -> dict:
     for k in ("channels", "categories", "departments", "reasons"):
         if r.get(k):
             r[k] = json.loads(r[k])
+    for k in ("is_critical", "overlaps_signal"):
+        r[k] = bool(r.get(k))
     return r
 
 

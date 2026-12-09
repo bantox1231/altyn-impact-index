@@ -55,6 +55,7 @@ CREATE TABLE IF NOT EXISTS scored_events (
     explanation_template TEXT,
     explanation_llm      TEXT,
     is_critical          INTEGER,
+    overlaps_signal      INTEGER DEFAULT 0,
     scored_at            TEXT
 );
 
@@ -104,9 +105,19 @@ def get_conn() -> Iterator[sqlite3.Connection]:
         conn.close()
 
 
+# Колонки, добавленные после первой версии схемы: для уже созданных БД добавляем через ALTER TABLE
+MIGRATIONS = [
+    ("scored_events", "overlaps_signal", "INTEGER DEFAULT 0"),
+]
+
+
 def init_db() -> None:
     with get_conn() as conn:
         conn.executescript(SCHEMA)
+        for table, column, decl in MIGRATIONS:
+            cols = {r["name"] for r in conn.execute(f"PRAGMA table_info({table})")}
+            if column not in cols:
+                conn.execute(f"ALTER TABLE {table} ADD COLUMN {column} {decl}")
 
 
 def news_exists(conn: sqlite3.Connection, news_id: str) -> bool:
