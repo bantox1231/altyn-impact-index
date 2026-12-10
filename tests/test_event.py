@@ -75,3 +75,9 @@ def test_irrelevant_news_get_zero(title):
 def test_manual_irrelevant_news_still_returns_explained_zero():
     e = ev("Новый сериал вышел на экраны", source_type="manual")
     assert e is not None and e.impact == 0 and e.explanation_template
+
+
+def test_prevention_news_weaker_than_real_disaster():
+    prevention = ev("В Таласской области усилили защиту населённых пунктов от селей").impact
+    disaster = ev("В Таласской области сошёл сель, повреждены дома", "Есть пострадавшие.").impact
+    assert disaster < prevention <= 0

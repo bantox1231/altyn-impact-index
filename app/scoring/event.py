@@ -60,6 +60,8 @@ def load_scoring() -> ScoringConfig:
         spec["positive_extra"] = _pats(spec.get("positive_extra"))
         spec["soft_negative"] = {w.replace("*", "") for w in spec.get("soft_negative") or []}
         spec["soft_triggers"] = set(spec.get("soft_triggers") or [])
+        spec["mitigation_words"] = _pats(spec.get("mitigation_words"))
+        spec["damage_words"] = _pats(spec.get("damage_words"))
         chans[cid] = spec
     company = dict(c.get("company_mention") or {})
     if company:
@@ -195,6 +197,9 @@ def evaluate(item: NewsItem, rel: RelevanceResult, doc: Doc | None = None) -> Sc
         words = matched.get(cid, [])
         if spec.get("soft_triggers") and words and all(w in spec["soft_triggers"] for w in words):
             strength *= float(spec.get("soft_factor", 1.0))
+        if spec.get("mitigation_words") and _found(doc, spec["mitigation_words"])                 and not _found(doc, spec.get("damage_words", ())):
+            strength *= float(spec.get("mitigation_factor", 1.0))
+            why = "профилактика, без ущерба"
         if spec.get("magnitude"):
             mag = _magnitude(f"{item.title} {item.text}")
             if mag is not None:
