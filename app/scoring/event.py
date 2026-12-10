@@ -42,6 +42,7 @@ class ScoringConfig:
     channels: dict
     meaning: dict
     company: dict
+    foreign_factor: float
 
 
 def _pats(words) -> tuple:
@@ -78,6 +79,7 @@ def load_scoring() -> ScoringConfig:
         secondary=float(c.get("secondary_channel_factor", 0.5)),
         secondary_cap=float(c.get("secondary_cap", 0.5)),
         channels=chans, meaning=c.get("meaning") or {}, company=company,
+        foreign_factor=float(c.get("foreign_factor", 1.0)),
     )
 
 
@@ -180,6 +182,8 @@ def evaluate(item: NewsItem, rel: RelevanceResult, doc: Doc | None = None) -> Sc
     intensity = (1 if strong else 0) - (1 if mild else 0)
     geo_key = rel.geo_level.value if isinstance(rel.geo_level, GeoLevel) else str(rel.geo_level)
     background = cfg.relevance_factor.get(rel.relevance, 1.0)
+    # Событие за рубежом: упомянута другая страна, а Талас/район рудника/компания — нет
+    abroad = [p.raw.replace("*", "") for p in rules.foreign if has(doc, p)]         if geo_key not in ("company", "mine", "talas") else []
 
     verdicts: list[ChannelVerdict] = []
     for cid in rel.channels[:3]:
@@ -210,6 +214,9 @@ def evaluate(item: NewsItem, rel: RelevanceResult, doc: Doc | None = None) -> Sc
                         break
         if why == "по умолчанию для канала" and spec.get("default_factor"):
             strength *= float(spec["default_factor"])
+        if abroad and not spec.get("geo_neutral"):
+            strength *= cfg.foreign_factor
+            why += f", событие за рубежом ({abroad[0]})"
         if spec.get("max_strength"):
             strength = min(strength, float(spec["max_strength"]) + max(0, intensity))
         verdicts.append(ChannelVerdict(cid, ch.name, sign, strength, why, words))

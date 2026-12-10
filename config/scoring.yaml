@@ -31,6 +31,9 @@ intensity_mild: ["частичн*", "незначительн*", "небольш
 # Поправка на географию (GeoLevel из фильтра)
 geo_factor: {company: 1.5, mine: 1.3, talas: 1.1, kg: 1.0, eaeu_ca: 0.7, world: 0.5, none: 0.5}
 
+# Событие за рубежом (упомянута зарубежная страна, а Талас и район рудника — нет) — слабее
+foreign_factor: 0.3
+
 # Фоновая новость (relevance = 1) — вполовину слабее
 relevance_factor: {1: 0.5, 2: 1.0, 3: 1.0}
 
@@ -72,11 +75,11 @@ channels:
     mitigation_words: ["защит*", "профилакт*", "подготовк*", "готовност*", "учени*", "мероприят*", "усилил*", "тейлөө*", "даярдык*"]
     damage_words: ["ущерб*", "пострада*", "погиб*", "разруш*", "перекры*", "закры*", "эвакуац*", "заблокир*", "жабыл*"]
     mitigation_factor: 0.5
-  communities:      {type: event, default: 0}
+  communities:      {type: event, default: 0, soft_triggers: ["жител*", "сельчан*"], soft_factor: 0.5}   # просто «жители» без протеста/помощи — слабо
   ecology:          {type: event, default: 0, positive_factor: 0.5}   # без слов «утечка», «загрязнение», «нарушение» — не риск
   labor:            {type: event, default: 0}
   tech_it:          {type: event, default: 0}
-  health:           {type: fixed, sign: -1}
+  health:           {type: fixed, sign: -1, max_strength: 2}   # сезонный грипп — фон; вспышки и карантин дают +1 интенсивности
   peers:            {type: event, default: 0, positive_counts: false}   # успех коллег нам не выгода, их аварии — риск регулятора
   partners:         {type: fixed, sign: 1}
   theft:            {type: fixed, sign: -1}

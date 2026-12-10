@@ -81,3 +81,15 @@ def test_prevention_news_weaker_than_real_disaster():
     prevention = ev("В Таласской области усилили защиту населённых пунктов от селей").impact
     disaster = ev("В Таласской области сошёл сель, повреждены дома", "Есть пострадавшие.").impact
     assert disaster < prevention <= 0
+
+
+def test_foreign_disaster_mentioning_bishkek_is_weak():
+    e = ev("Шри-Ланкада циклон 23 миңден ашык адамга таасирин тийгизди",
+           "Бишкек. Кабар. Шри-Ланкадагы суу ташкыны жана көчкү.", lang="ky")
+    assert e.impact >= -2
+
+
+def test_digest_is_not_an_event():
+    e = ev("Вечерний дайджест: основные события 9 декабря в Кыргызстане",
+           "Лимиты на электроэнергию, дефицит мощности, ограничения.")
+    assert e.impact == 0
