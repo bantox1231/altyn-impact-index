@@ -190,6 +190,7 @@ async function openEvent(id, kind) {
     body = eventHtml({
       title: n.title, impact: sc.impact ?? 0, tone: sc.tone, categories: sc.categories || {}, departments: sc.departments || [],
       explanation: sc.explanation_llm || sc.explanation_template || 'Оценка ещё не рассчитана.',
+      technical: sc.explanation_llm ? sc.explanation_template : '',
       meta: [['Источник', esc(n.source)], ['Дата', dateTime(n.published_at)], ['Релевантность', `${sc.relevance ?? 0} из 3${sc.relevance_confidence === 'low' ? ', низкая уверенность' : ''}`],
         ['Перепечатки', n.duplicates?.length ? n.duplicates.map((d) => esc(d.source)).join(', ') : 'нет']],
       url: n.url, text: n.text,
@@ -210,7 +211,7 @@ function eventHtml(ev) {
   }).join('');
   return `<div class="ev__head"><div class="impact ${impactClass(ev.impact)}">${fmtInt(ev.impact)}</div><h3 class="ev__title">${esc(ev.title)}</h3></div>
     <dl class="kv"><dt>Тон для компании</dt><dd>${tone}</dd>${ev.meta.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
-    <div class="ev__expl">${esc(ev.explanation)}</div>
+    <div class="ev__expl">${esc(ev.explanation)}${ev.technical ? `<div class="ev__tech"><b>Расчёт системы:</b> ${esc(ev.technical)}<br><span>Пересказ сделан ИИ по готовой оценке; числа считает код системы.</span></div>` : ''}</div>
     <div class="ev__grid"><div><div class="section-title"><span>Категории риска, 0–5</span><i></i></div>${cats}</div>
       <div><div class="section-title"><span>Подразделения</span><i></i></div>${ev.departments.length ? ev.departments.map((d) => `<div class="chip" style="display:inline-block;margin:0 6px 6px 0">${esc(d)}</div>`).join('') : '<div class="empty">не определены</div>'}</div></div>
     ${ev.text ? `<div class="ev__text">${esc(ev.text).replace(/\n/g, '<br>')}</div>` : ''}

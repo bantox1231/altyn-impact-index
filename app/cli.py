@@ -44,6 +44,8 @@ def main() -> None:
     sub.add_parser("rescore")
     sub.add_parser("signals")
     sub.add_parser("relang")
+    e = sub.add_parser("explain")
+    e.add_argument("--limit", type=int, default=50)
     sub.add_parser("stats")
     a = p.parse_args()
 
@@ -72,6 +74,12 @@ def main() -> None:
         with db.get_conn() as conn:
             for r in conn.execute("SELECT ts, impact, title FROM signals ORDER BY ts DESC LIMIT 25"):
                 print(f"  {r['ts'][:10]}  {r['impact']:+d}  {r['title']}")
+    elif a.cmd == "explain":
+        from . import llm
+        if not llm.enabled():
+            print("ИИ выключен: задайте ANTHROPIC_API_KEY (в окружении или .env)")
+        else:
+            print("пересказано объяснений:", llm.explain_pending(limit=a.limit))
     elif a.cmd == "relang":
         _relang()
     elif a.cmd == "stats":

@@ -6,7 +6,7 @@ import sqlite3
 from datetime import timedelta
 from typing import Iterable
 
-from . import db, scoring
+from . import db, llm, scoring
 from .collectors import build_collectors
 from .config import settings
 from .indicators import FETCHERS, signals
@@ -71,6 +71,11 @@ def score_and_store(conn: sqlite3.Connection, item: NewsItem) -> None:
         return
     if ev is not None:
         ev.scored_at = ev.scored_at or to_iso(utcnow())
+        # ИИ-пересказ: сохраняем прежний при переоценке; для новости, введённой вручную, — сразу
+        ev.explanation_llm = ev.explanation_llm or llm.keep_llm_text(conn, ev.news_id, ev.explanation_template)
+        if ev.explanation_llm is None and item.source_type == "manual" and ev.relevance > 0:
+            ev.explanation_llm = llm.rephrase(item.title, item.text, ev.impact, ev.categories,
+                                              ev.departments, ev.explanation_template)
         db.upsert_scored(conn, ev)
 
 

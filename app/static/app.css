@@ -131,6 +131,8 @@ main.wrap { padding-top: 32px; padding-bottom: 48px; display: grid; gap: 24px; }
 .ev__title { font-size: 22px; line-height: 1.25; margin: 0; }
 .ev__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 20px; }
 .ev__expl { background: var(--corp-yellow-soft); border-radius: 16px; padding: 16px 18px; line-height: 1.5; margin-top: 16px; }
+.ev__tech { margin-top: 10px; font-size: 13px; color: #333; }
+.ev__tech span { color: var(--fg-secondary); font-size: 12px; }
 .ev__text { color: #333; font-size: 14px; line-height: 1.55; margin-top: 16px; max-height: 240px; overflow: auto; }
 .kv { display: grid; grid-template-columns: 140px 1fr; gap: 6px 12px; font-size: 14px; }
 .kv dt { color: var(--fg-secondary); }

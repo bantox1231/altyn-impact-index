@@ -13,6 +13,8 @@ services:
       FETCH_FULLTEXT: ${FETCH_FULLTEXT:-true}
       # При первом запуске с пустой БД загрузить снимок архива из data/seed
       AUTO_SEED: ${AUTO_SEED:-true}
+      # ИИ-пересказ объяснений (необязательно): ключ берётся из окружения или файла .env рядом
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
     volumes:
       # БД в именованном томе: переживает перезапуск и пересборку образа
       - db-data:/app/db

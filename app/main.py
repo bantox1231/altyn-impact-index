@@ -15,7 +15,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import db, indexer, pipeline, seed
+from . import db, indexer, llm, pipeline, seed
 from .config import load_yaml, settings
 from .models import NewsItem
 from .utils import to_iso, utcnow
@@ -37,8 +37,15 @@ async def lifespan(_: FastAPI):
                           next_run_time=first, id="news", max_instances=1, coalesce=True)
         scheduler.add_job(pipeline.collect_indicators, "interval", minutes=60, kwargs={"days": 7},
                           next_run_time=first, id="indicators", max_instances=1, coalesce=True)
+    if llm.enabled():
+        # ИИ-пересказ объяснений заметных событий; без ключа задача не ставится
+        scheduler.add_job(llm.explain_pending, "interval", minutes=10, kwargs={"limit": 30},
+                          next_run_time=datetime.now() + timedelta(seconds=30), id="llm", max_instances=1,
+                          coalesce=True)
+        log.info("LLM explanations enabled (%s)", llm.MODEL)
+    if scheduler.get_jobs():
         scheduler.start()
-        log.info("background collection every %d min", settings.collect_interval_min)
+        log.info("background jobs: %s", [j.id for j in scheduler.get_jobs()])
     yield
     if scheduler.running:
         scheduler.shutdown(wait=False)
@@ -73,7 +80,8 @@ def departments():
 
 @app.get("/api/health")
 def health():
-    return {"status": "ok", "time": to_iso(utcnow()), "collect_enabled": settings.collect_enabled}
+    return {"status": "ok", "time": to_iso(utcnow()), "collect_enabled": settings.collect_enabled,
+            "llm_enabled": llm.enabled()}
 
 
 @app.get("/api/stats")
