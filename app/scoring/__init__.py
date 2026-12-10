@@ -7,22 +7,13 @@
 from __future__ import annotations
 
 from ..models import NewsItem, ScoredEvent
+from .event import evaluate
 from .relevance import score_relevance
 
 
 def score(item: NewsItem) -> ScoredEvent | None:
     rel = score_relevance(item)
-
-    ev = ScoredEvent(
-        news_id=rel.news_id,
-        relevance=rel.relevance,
-        relevance_confidence=rel.confidence,
-        channels=list(rel.channels),
-        reasons=[r.to_dict() for r in rel.reasons],
-    )
-
-    # Дальше будет оценка события (раздел 5 ТЗ): она берёт rel (geo_level,
-    # similar_departments, channels) и заполняет tone, categories, impact, departments.
-    # Для source_type == "manual" оценка запускается всегда, даже при relevance == 0.
-
-    return ev
+    # Оценка события (раздел 5 ТЗ): тон, категории, влияние, подразделения, overlaps_signal, объяснение.
+    # Новости ручного ввода (source_type == "manual") оцениваются всегда: при relevance == 0
+    # они получают нули и объяснение «не касается компании».
+    return evaluate(item, rel)
