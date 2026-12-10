@@ -22,7 +22,7 @@ const impactClass = (v) => {
   return '';
 };
 
-const state = { kind: '', cat: '', dep: '', period: 7, feed: [], feed30: [], index: null };
+const state = { kind: '', cat: '', dep: '', period: 7, sort: 'impact', feed: [], feed30: [], index: null };
 
 /* ---------- Индекс ---------- */
 function renderHero(cur) {
@@ -165,6 +165,8 @@ function renderFeed() {
     (!state.kind || e.kind === state.kind) &&
     (!state.cat || (e.categories[state.cat] || 0) > 0) &&
     (!state.dep || (e.departments || []).includes(state.dep)));
+  // По умолчанию - порядок сервера (по силе влияния); «Сначала новые» - по дате события
+  if (state.sort === 'date') list.sort((a, b) => new Date(b.ts) - new Date(a.ts));
   $('#feed').innerHTML = list.length ? list.map((e) => `
     <div class="item" data-id="${esc(e.id)}" data-kind="${e.kind}">
       <div class="impact ${impactClass(e.impact)}">${fmtInt(e.impact)}</div>
@@ -335,6 +337,7 @@ $('#kindTabs').addEventListener('click', (ev) => {
   document.querySelectorAll('#kindTabs .tab').forEach((t) => t.classList.toggle('is-active', t === b));
   state.kind = b.dataset.kind; renderFeed();
 });
+$('#sortSel').addEventListener('change', (ev) => { state.sort = ev.target.value; renderFeed(); });
 $('#periodSel').addEventListener('change', (ev) => { state.period = +ev.target.value; loadFeed(); });
 $('#catSel').addEventListener('change', (ev) => { state.cat = ev.target.value; renderFeed(); });
 $('#depSel').addEventListener('change', (ev) => { state.dep = ev.target.value; renderFeed(); });
