@@ -1,10 +1,9 @@
 """FastAPI-приложение: API для экрана руководителя и для загрузки новостей жюри + фоновый сбор."""
 from __future__ import annotations
 
-import csv
-import io
 import json
 import logging
+import threading
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -15,15 +14,34 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import db, indexer, llm, pipeline, seed
+from . import db, indexer, llm, pipeline, seed, upload
 from .config import load_yaml, settings
 from .models import NewsItem
-from .utils import to_iso, utcnow
+from .utils import parse_iso, to_iso, utcnow
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("app")
 STATIC = Path(__file__).parent / "static"
 scheduler = BackgroundScheduler(timezone="UTC")
+_collect_lock = threading.Lock()
+COLLECT_STATE: dict = {"running": False, "started_at": None, "finished_at": None, "new_news": None, "error": None}
+
+
+def run_collect() -> None:
+    """Один проход сбора (новости + показатели) с учётом состояния — для расписания и кнопки на экране."""
+    if not _collect_lock.acquire(blocking=False):
+        return  # сбор уже идёт
+    COLLECT_STATE.update(running=True, started_at=to_iso(utcnow()), error=None)
+    try:
+        n = pipeline.collect_news()
+        pipeline.collect_indicators(days=7)
+        COLLECT_STATE["new_news"] = n
+    except Exception as e:  # сбор не должен ронять приложение
+        COLLECT_STATE["error"] = f"{type(e).__name__}: {e}"
+        log.exception("collect failed")
+    finally:
+        COLLECT_STATE.update(running=False, finished_at=to_iso(utcnow()))
+        _collect_lock.release()
 
 
 @asynccontextmanager
@@ -33,16 +51,14 @@ async def lifespan(_: FastAPI):
         seed.auto_seed_if_empty()
     if settings.collect_enabled:
         first = datetime.now() + timedelta(seconds=15)
-        scheduler.add_job(pipeline.collect_news, "interval", minutes=settings.collect_interval_min,
-                          next_run_time=first, id="news", max_instances=1, coalesce=True)
-        scheduler.add_job(pipeline.collect_indicators, "interval", minutes=60, kwargs={"days": 7},
-                          next_run_time=first, id="indicators", max_instances=1, coalesce=True)
+        scheduler.add_job(run_collect, "interval", minutes=settings.collect_interval_min,
+                          next_run_time=first, id="collect", max_instances=1, coalesce=True)
     if llm.enabled():
         # ИИ-пересказ объяснений заметных событий; без ключа задача не ставится
-        scheduler.add_job(llm.explain_pending, "interval", minutes=10, kwargs={"limit": 30},
+        scheduler.add_job(llm.explain_pending, "interval", minutes=10, kwargs={"limit": 10},
                           next_run_time=datetime.now() + timedelta(seconds=30), id="llm", max_instances=1,
                           coalesce=True)
-        log.info("LLM explanations enabled (%s)", llm.MODEL)
+        log.info("LLM explanations enabled: %s (%s)", llm.provider(), llm.model_name())
     if scheduler.get_jobs():
         scheduler.start()
         log.info("background jobs: %s", [j.id for j in scheduler.get_jobs()])
@@ -62,8 +78,8 @@ def _rows(sql: str, params: tuple = ()) -> list[dict]:
 
 @app.get("/", include_in_schema=False)
 def index():
-    """Экран руководителя."""
-    return FileResponse(STATIC / "index.html")
+    """Экран руководителя (без кэша, чтобы после обновления сразу видна новая версия)."""
+    return FileResponse(STATIC / "index.html", headers={"Cache-Control": "no-cache"})
 
 
 @app.get("/debug", include_in_schema=False)
@@ -81,7 +97,7 @@ def departments():
 @app.get("/api/health")
 def health():
     return {"status": "ok", "time": to_iso(utcnow()), "collect_enabled": settings.collect_enabled,
-            "llm_enabled": llm.enabled()}
+            "llm_enabled": llm.enabled(), "llm_provider": llm.provider(), "llm_model": llm.model_name()}
 
 
 @app.get("/api/stats")
@@ -138,6 +154,12 @@ def get_news(news_id: str):
     return item
 
 
+@app.post("/api/news/{news_id}/explain")
+def explain_news(news_id: str):
+    """Пересказ объяснения ИИ по кнопке. Без ключа — честное сообщение, где его задать."""
+    return llm.explain_one(news_id)
+
+
 def _decode_scored(r: dict) -> dict:
     for k in ("channels", "categories", "departments", "reasons"):
         if r.get(k):
@@ -158,7 +180,8 @@ class ManualNews(BaseModel):
 def _ingest_manual(items: list[ManualNews]) -> list[dict]:
     raw = [
         NewsItem(url=m.url, source=m.source or "manual", source_type="manual", title=m.title, text=m.text,
-                 published_at=m.published_at, found_by="manual", source_reliability=1.0,
+                 published_at=to_iso(parse_iso(upload.parse_date(m.published_at))) if m.published_at else None,
+                 found_by="manual", source_reliability=1.0,
                  text_is_full=bool(m.text))
         for m in items
     ]
@@ -179,19 +202,15 @@ def add_news(item: ManualNews):
 
 @app.post("/api/news/upload")
 async def upload_news(file: UploadFile):
-    """Загрузка CSV (колонки title,text,source,published_at,url) или JSON (список объектов)."""
-    content = (await file.read()).decode("utf-8-sig")
-    name = (file.filename or "").lower()
+    """Загрузка новостей файлом: CSV (, ; или табуляция; UTF-8 или Windows-1251), JSON или Excel (.xlsx).
+    Колонки по-русски или по-английски: заголовок/title, текст/text, источник/source, дата/date, ссылка/url.
+    Подробности и образцы — в README и на экране в окне «Проверить новость»."""
+    raw = await file.read()
     try:
-        if name.endswith(".json"):
-            data = json.loads(content)
-            data = data if isinstance(data, list) else [data]
-        else:
-            data = list(csv.DictReader(io.StringIO(content)))
-        items = [ManualNews(**{k: v for k, v in d.items() if k in ManualNews.model_fields and v is not None})
-                 for d in data]
-    except Exception as e:
-        raise HTTPException(400, f"не удалось разобрать файл: {e}")
+        rows = upload.parse(file.filename or "", raw)
+    except upload.UploadError as e:
+        raise HTTPException(400, f"Не удалось разобрать файл: {e}")
+    items = [ManualNews(**r) for r in rows]
     return {"count": len(items), "items": _ingest_manual(items)}
 
 
@@ -272,11 +291,20 @@ def feed(days: int = 7, limit: int = 100, min_abs_impact: int = 1):
 
 
 @app.post("/api/collect")
-def trigger_collect(indicators_too: bool = True):
-    """Запустить сбор вручную (в фоне)."""
-    if not scheduler.running:
-        scheduler.start()
-    scheduler.add_job(pipeline.collect_news, id="news_manual", replace_existing=True)
-    if indicators_too:
-        scheduler.add_job(pipeline.collect_indicators, kwargs={"days": 7}, id="ind_manual", replace_existing=True)
-    return {"status": "started"}
+def trigger_collect():
+    """Кнопка «Собрать новости»: запустить сбор сейчас (в фоне). Повторное нажатие во время сбора ничего не ломает."""
+    if COLLECT_STATE["running"]:
+        return collect_status()
+    threading.Thread(target=run_collect, daemon=True).start()
+    COLLECT_STATE["running"] = True
+    return collect_status()
+
+
+@app.get("/api/collect/status")
+def collect_status():
+    """Идёт ли сбор, когда закончился последний, сколько новых новостей и через сколько следующий плановый."""
+    job = scheduler.get_job("collect") if scheduler.running else None
+    return COLLECT_STATE | {
+        "interval_min": settings.collect_interval_min if settings.collect_enabled else None,
+        "next_run_at": to_iso(job.next_run_time) if job and job.next_run_time else None,
+    }

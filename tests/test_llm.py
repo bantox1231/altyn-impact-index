@@ -1,40 +1,67 @@
-"""ИИ-пересказ: без ключа выключен, с ключом берёт текст ответа и не падает на отказе."""
+"""ИИ-пересказ: без ключа выключен и честно об этом говорит; с ключом Gemini берёт текст ответа."""
 from types import SimpleNamespace
 
 from app import llm
 
 
-def _fake_client(text="Перевал закрыт: поставки на рудник под угрозой.", stop="end_turn"):
-    calls = {}
+def _no_keys(monkeypatch):
+    for k in ("GEMINI_API_KEY", "GOOGLE_API_KEY", "ANTHROPIC_API_KEY"):
+        monkeypatch.delenv(k, raising=False)
 
-    def create(**kw):
-        calls.update(kw)
-        return SimpleNamespace(stop_reason=stop, content=[SimpleNamespace(type="thinking", thinking=""),
-                                                          SimpleNamespace(type="text", text=text)])
 
-    return SimpleNamespace(beta=SimpleNamespace(messages=SimpleNamespace(create=create))), calls
+class _Resp:
+    def __init__(self, status, data=None):
+        self.status_code, self._data, self.text = status, data or {}, ""
+
+    def json(self):
+        return self._data
+
+
+def _fake_session(responses, calls):
+    def post(url, json=None, timeout=None, headers=None):
+        calls.append({"url": url, "json": json, "headers": headers})
+        return responses.pop(0)
+    return SimpleNamespace(post=post)
 
 
 def test_disabled_without_key(monkeypatch):
-    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    _no_keys(monkeypatch)
     assert not llm.enabled()
     assert llm.rephrase("t", "", -3, {}, [], "шаблон") is None
     assert llm.explain_pending() == 0
+    res = llm.explain_one("any-id")
+    assert not res["ok"] and "GEMINI_API_KEY" in res["message"] and ".env" in res["message"]
 
 
-def test_rephrase_uses_model_text_and_keeps_numbers_in_prompt(monkeypatch):
-    monkeypatch.setenv("ANTHROPIC_API_KEY", "test-key")
-    client, calls = _fake_client()
-    monkeypatch.setattr(llm, "_get_client", lambda: client)
+def test_gemini_text_and_prompt(monkeypatch):
+    _no_keys(monkeypatch)
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    monkeypatch.setattr(llm, "_working_gemini_model", None)
+    calls = []
+    ok = _Resp(200, {"candidates": [{"content": {"parts": [{"text": "Перевал закрыт: поставки на рудник под угрозой."}]}}]})
+    monkeypatch.setattr(llm.net, "session", lambda: _fake_session([ok], calls))
     out = llm.rephrase("Перевал Тоо-Ашуу закрыт", "", -4, {"tech": 4}, ["Закупки и логистика"], "Канал «Дороги»…")
     assert out == "Перевал закрыт: поставки на рудник под угрозой."
-    prompt = calls["messages"][0]["content"]
+    assert calls[0]["headers"]["x-goog-api-key"] == "test-key"
+    prompt = calls[0]["json"]["contents"][0]["parts"][0]["text"]
     assert "влияние -4" in prompt and "Закупки и логистика" in prompt
-    assert calls["model"] == llm.MODEL and calls["fallbacks"] == "default"
 
 
-def test_refusal_returns_none(monkeypatch):
-    monkeypatch.setenv("ANTHROPIC_API_KEY", "test-key")
-    client, _ = _fake_client(stop="refusal")
-    monkeypatch.setattr(llm, "_get_client", lambda: client)
+def test_gemini_falls_back_to_next_model_on_404(monkeypatch):
+    _no_keys(monkeypatch)
+    monkeypatch.setenv("GEMINI_API_KEY", "k")
+    monkeypatch.setattr(llm, "_working_gemini_model", None)
+    calls = []
+    ok = _Resp(200, {"candidates": [{"content": {"parts": [{"text": "Ок"}]}}]})
+    sess = _fake_session([_Resp(404), ok], calls)
+    monkeypatch.setattr(llm.net, "session", lambda: sess)
+    assert llm.rephrase("t", "", -1, {}, [], "шаблон") == "Ок"
+    assert calls[0]["url"] != calls[1]["url"]
+
+
+def test_gemini_rate_limit_returns_none(monkeypatch):
+    _no_keys(monkeypatch)
+    monkeypatch.setenv("GEMINI_API_KEY", "k")
+    monkeypatch.setattr(llm, "_working_gemini_model", None)
+    monkeypatch.setattr(llm.net, "session", lambda: _fake_session([_Resp(429)], []))
     assert llm.rephrase("t", "", -1, {}, [], "шаблон") is None

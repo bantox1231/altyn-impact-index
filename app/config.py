@@ -42,7 +42,7 @@ class Settings:
     config_dir: Path = field(default_factory=lambda: Path(os.getenv("CONFIG_DIR", ROOT / "config")))
     # Периодический сбор в фоне (на демо без интернета можно выключить)
     collect_enabled: bool = _env_bool("COLLECT_ENABLED", True)
-    collect_interval_min: int = int(os.getenv("COLLECT_INTERVAL_MIN", "30"))
+    collect_interval_min: int = int(os.getenv("COLLECT_INTERVAL_MIN", "10"))
     # Скачивать полный текст статей по ссылке (trafilatura)
     fetch_fulltext: bool = _env_bool("FETCH_FULLTEXT", True)
     # При первом запуске с пустой БД загрузить снимок архива из data/seed

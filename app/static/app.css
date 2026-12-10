@@ -153,3 +153,15 @@ main.wrap { padding-top: 32px; padding-bottom: 48px; display: grid; gap: 24px; }
   .kpis, .ev__grid, .form__row { grid-template-columns: 1fr; }
   .hero__value { font-size: 80px; }
 }
+
+/* Кнопка сбора, инструкция загрузки, объяснение ИИ */
+.btn--ghost { background: var(--corp-gray-100); color: #121212; }
+.btn--ghost:hover { background: var(--corp-gray-200); }
+.btn--ghost:disabled { color: var(--corp-gray-400); cursor: default; }
+.topbar__meta { line-height: 1.35; text-align: right; }
+#collectInfo { font-size: 12px; }
+.guide { margin: 4px 0 4px 18px; padding: 0; color: #333; line-height: 1.5; }
+.guide code { background: #fff; border: 1px solid var(--border-gray); border-radius: 6px; padding: 0 5px; font-size: 12px; }
+.ai-box { margin-top: 12px; display: grid; gap: 8px; }
+.ai-box .btn { justify-self: start; padding: 10px 18px; font-size: 14px; }
+.ai-msg { font-size: 13px; line-height: 1.5; color: #333; background: var(--corp-gray-100); border-radius: 12px; padding: 10px 14px; }

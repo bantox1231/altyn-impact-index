@@ -32,6 +32,7 @@ class ScoringConfig:
     negative: tuple
     positive: tuple
     planned: tuple
+    factual: tuple
     strong: tuple
     mild: tuple
     stage_factor: float
@@ -72,7 +73,7 @@ def load_scoring() -> ScoringConfig:
     return ScoringConfig(
         up=_pats(c["direction"]["up"]), down=_pats(c["direction"]["down"]),
         negative=_pats(c["events"]["negative"]), positive=_pats(c["events"]["positive"]),
-        planned=_pats(c.get("stage_planned")), strong=_pats(c.get("intensity_strong")),
+        planned=_pats(c.get("stage_planned")), factual=_pats(c.get("stage_factual")), strong=_pats(c.get("intensity_strong")),
         mild=_pats(c.get("intensity_mild")), stage_factor=float(c.get("stage_factor", 0.6)),
         geo_factor={k: float(v) for k, v in (c.get("geo_factor") or {}).items()},
         relevance_factor={int(k): float(v) for k, v in (c.get("relevance_factor") or {}).items()},
@@ -176,7 +177,7 @@ def evaluate(item: NewsItem, rel: RelevanceResult, doc: Doc | None = None) -> Sc
     matched = {r.rule_id.split(".", 1)[1]: r.matched for r in rel.reasons
                if r.kind == "channel" and r.points > 0 and r.rule_id.startswith("channel.")}
 
-    planned = _found(doc, cfg.planned)
+    planned = [] if _found(doc, cfg.factual) else _found(doc, cfg.planned)
     strong, mild = _found(doc, cfg.strong), _found(doc, cfg.mild)
     stage = cfg.stage_factor if planned else 1.0
     intensity = (1 if strong else 0) - (1 if mild else 0)

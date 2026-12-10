@@ -4,7 +4,9 @@
 (app/scoring). Модель только переписывает готовое шаблонное объяснение в одну-две понятные фразы.
 Нет ключа, нет интернета или ответ не пришёл за таймаут — остаётся шаблонное объяснение.
 
-Ключ: переменная окружения ANTHROPIC_API_KEY (в .env или в окружении, в репозиторий не коммитится).
+Ключ (в файле .env в корне проекта или в окружении; в репозиторий не коммитится):
+  GEMINI_API_KEY    — Google Gemini (основной вариант, ключ в aistudio.google.com)
+  ANTHROPIC_API_KEY — Anthropic Claude (запасной вариант)
 """
 from __future__ import annotations
 
@@ -12,13 +14,22 @@ import logging
 import os
 import sqlite3
 
-from . import db
+from . import db, net
 
 log = logging.getLogger(__name__)
 
-MODEL = os.getenv("LLM_MODEL", "claude-opus-5-5")
+GEMINI_MODELS = [m.strip() for m in os.getenv("GEMINI_MODEL", "gemini-flash-latest,gemini-2.5-flash,gemini-2.0-flash").split(",") if m.strip()]
+CLAUDE_MODEL = os.getenv("CLAUDE_MODEL", "claude-opus-5-5")
 TIMEOUT_SEC = float(os.getenv("LLM_TIMEOUT", "20"))
-MIN_ABS_IMPACT = int(os.getenv("LLM_MIN_ABS_IMPACT", "2"))  # пересказываем только заметные события
+MIN_ABS_IMPACT = int(os.getenv("LLM_MIN_ABS_IMPACT", "2"))  # в фоне пересказываем только заметные события
+GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+
+NO_KEY_MESSAGE = (
+    "Ключ ИИ не задан, поэтому показано объяснение, которое собрала система по своим правилам. "
+    "Чтобы включить пересказ ИИ: создайте файл .env в корне проекта (можно скопировать .env.example), "
+    "впишите строку GEMINI_API_KEY=ваш_ключ (ключ бесплатно выдаётся на aistudio.google.com → Get API key) "
+    "и перезапустите: docker compose up -d."
+)
 
 SYSTEM = (
     "Ты помогаешь руководителю золотодобывающей компании «Альянс Алтын» (рудник Джеруй, Таласская область, "
@@ -30,20 +41,30 @@ SYSTEM = (
     "Не пересчитывай влияние и не спорь с ним. Не используй эмодзи."
 )
 
-_client = None
+_working_gemini_model: str | None = None  # первая модель из списка, которая ответила
+
+
+def provider() -> str | None:
+    if os.getenv("LLM_ENABLED", "true").lower() in {"0", "false", "no"}:
+        return None
+    if os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY"):
+        return "gemini"
+    if os.getenv("ANTHROPIC_API_KEY"):
+        return "claude"
+    return None
 
 
 def enabled() -> bool:
-    return bool(os.getenv("ANTHROPIC_API_KEY")) and os.getenv("LLM_ENABLED", "true").lower() not in {"0", "false", "no"}
+    return provider() is not None
 
 
-def _get_client():
-    global _client
-    if _client is None:
-        import anthropic  # импорт здесь: без ключа библиотека не нужна
-
-        _client = anthropic.Anthropic(timeout=TIMEOUT_SEC, max_retries=1)
-    return _client
+def model_name() -> str:
+    p = provider()
+    if p == "gemini":
+        return _working_gemini_model or GEMINI_MODELS[0]
+    if p == "claude":
+        return CLAUDE_MODEL
+    return "—"
 
 
 def _prompt(title: str, text: str, impact: int, categories: dict, departments: list, template: str) -> str:
@@ -56,38 +77,99 @@ def _prompt(title: str, text: str, impact: int, categories: dict, departments: l
     )
 
 
-def rephrase(title: str, text: str, impact: int, categories: dict, departments: list, template: str) -> str | None:
-    """Вернуть пересказ или None (нет ключа, ошибка, отказ, таймаут)."""
-    if not enabled():
+def _gemini(prompt: str) -> str | None:
+    global _working_gemini_model
+    key = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
+    body = {
+        "system_instruction": {"parts": [{"text": SYSTEM}]},
+        "contents": [{"role": "user", "parts": [{"text": prompt}]}],
+        "generationConfig": {"temperature": 0.3, "maxOutputTokens": 2048},
+    }
+    models = [_working_gemini_model] if _working_gemini_model else GEMINI_MODELS
+    for model in models:
+        try:
+            r = net.session().post(GEMINI_URL.format(model=model), json=body, timeout=TIMEOUT_SEC,
+                                   headers={"x-goog-api-key": key, "Content-Type": "application/json"})
+        except Exception as e:
+            log.warning("Gemini: нет связи (%s) — объяснения остаются шаблонными", type(e).__name__)
+            return None
+        if r.status_code == 404:  # модель недоступна этому ключу — пробуем следующую
+            continue
+        if r.status_code in (400, 401, 403):
+            log.warning("Gemini: ключ не принят (%s): %s", r.status_code, r.text[:200])
+            return None
+        if r.status_code == 429:
+            log.warning("Gemini: лимит запросов бесплатного уровня — попробуем позже")
+            return None
+        if r.status_code >= 300:
+            log.warning("Gemini: ошибка %s", r.status_code)
+            return None
+        data = r.json()
+        cands = data.get("candidates") or []
+        if not cands:  # ответ заблокирован фильтрами
+            return None
+        parts = (cands[0].get("content") or {}).get("parts") or []
+        text = " ".join(p.get("text", "") for p in parts if not p.get("thought")).strip()
+        if text:
+            _working_gemini_model = model
+            return text
         return None
+    log.warning("Gemini: ни одна модель из %s не доступна этому ключу", GEMINI_MODELS)
+    return None
+
+
+def _claude(prompt: str) -> str | None:
     try:
         import anthropic
-
-        resp = _get_client().beta.messages.create(
-            model=MODEL,
-            max_tokens=2000,
-            system=SYSTEM,
-            output_config={"effort": "low"},  # короткий пересказ — глубокое размышление не нужно
-            betas=["server-side-fallback-2026-07-01"],
-            fallbacks="default",  # при отказе модели API сам повторит запрос на запасной модели
-            messages=[{"role": "user", "content": _prompt(title, text, impact, categories, departments, template)}],
+    except ImportError:
+        return None
+    try:
+        resp = anthropic.Anthropic(timeout=TIMEOUT_SEC, max_retries=1).beta.messages.create(
+            model=CLAUDE_MODEL, max_tokens=2000, system=SYSTEM,
+            output_config={"effort": "low"},
+            betas=["server-side-fallback-2026-07-01"], fallbacks="default",
+            messages=[{"role": "user", "content": prompt}],
         )
-    except anthropic.AuthenticationError:
-        log.warning("LLM: неверный ключ ANTHROPIC_API_KEY — объяснения остаются шаблонными")
-        return None
-    except anthropic.RateLimitError:
-        log.warning("LLM: лимит запросов — попробуем позже")
-        return None
     except anthropic.APIStatusError as e:
-        log.warning("LLM: ошибка API %s", e.status_code)
+        log.warning("Claude: ошибка API %s", e.status_code)
         return None
     except anthropic.APIConnectionError:
-        log.warning("LLM: нет связи с API — объяснения остаются шаблонными")
+        log.warning("Claude: нет связи с API")
         return None
     if resp.stop_reason == "refusal":
         return None
-    out = " ".join(b.text for b in resp.content if b.type == "text").strip()
-    return out or None
+    return " ".join(b.text for b in resp.content if b.type == "text").strip() or None
+
+
+def rephrase(title: str, text: str, impact: int, categories: dict, departments: list, template: str) -> str | None:
+    """Вернуть пересказ или None (нет ключа, ошибка, отказ, таймаут)."""
+    p = provider()
+    if p is None:
+        return None
+    prompt = _prompt(title, text, impact, categories, departments, template)
+    return _gemini(prompt) if p == "gemini" else _claude(prompt)
+
+
+def explain_one(news_id: str) -> dict:
+    """Пересказ по кнопке в карточке события. Возвращает {"ok", "text" | "message"}."""
+    import json
+
+    if not enabled():
+        return {"ok": False, "message": NO_KEY_MESSAGE}
+    with db.get_conn() as conn:
+        r = conn.execute(
+            """SELECT s.impact, s.categories, s.departments, s.explanation_template, n.title, n.text
+               FROM scored_events s JOIN news n ON n.id = s.news_id WHERE s.news_id = ?""", (news_id,)).fetchone()
+    if r is None:
+        return {"ok": False, "message": "Событие не найдено или ещё не оценено."}
+    text = rephrase(r["title"], r["text"], r["impact"], json.loads(r["categories"] or "{}"),
+                    json.loads(r["departments"] or "[]"), r["explanation_template"] or "")
+    if not text:
+        return {"ok": False, "message": "ИИ сейчас не ответил (нет связи, лимит запросов или ключ не принят). "
+                                        "Объяснение системы выше остаётся в силе."}
+    with db.get_conn() as conn:
+        conn.execute("UPDATE scored_events SET explanation_llm = ? WHERE news_id = ?", (text, news_id))
+    return {"ok": True, "text": text, "model": model_name()}
 
 
 def explain_pending(limit: int = 30) -> int:
@@ -107,7 +189,7 @@ def explain_pending(limit: int = 30) -> int:
         text = rephrase(r["title"], r["text"], r["impact"], json.loads(r["categories"] or "{}"),
                         json.loads(r["departments"] or "[]"), r["explanation_template"] or "")
         if text is None:
-            break  # нет связи или ключа — не долбим API дальше
+            break  # нет связи, лимит или ключа — не долбим API дальше
         with db.get_conn() as conn:
             conn.execute("UPDATE scored_events SET explanation_llm = ? WHERE news_id = ?", (text, r["news_id"]))
         done += 1

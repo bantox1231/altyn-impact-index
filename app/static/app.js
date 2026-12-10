@@ -193,7 +193,7 @@ async function openEvent(id, kind) {
       technical: sc.explanation_llm ? sc.explanation_template : '',
       meta: [['Источник', esc(n.source)], ['Дата', dateTime(n.published_at)], ['Релевантность', `${sc.relevance ?? 0} из 3${sc.relevance_confidence === 'low' ? ', низкая уверенность' : ''}`],
         ['Перепечатки', n.duplicates?.length ? n.duplicates.map((d) => esc(d.source)).join(', ') : 'нет']],
-      url: n.url, text: n.text,
+      url: n.url, text: n.text, aiNewsId: id, hasAi: !!sc.explanation_llm,
     });
   } else if (e) {
     body = eventHtml({ title: e.title, impact: e.impact, tone: e.tone, categories: e.categories, departments: e.departments,
@@ -207,11 +207,12 @@ function eventHtml(ev) {
   const tone = { positive: 'Положительная', negative: 'Отрицательная', neutral: 'Нейтральная' }[ev.tone] || (ev.impact > 0 ? 'Положительная' : ev.impact < 0 ? 'Отрицательная' : 'Нейтральная');
   const cats = Object.keys(CAT).map((c) => {
     const v = ev.categories[c] || 0;
-    return `<div class="cat"><div>${CAT[c]}</div><div class="bar bar--plain"><bstyle="left:0;width:${v * 20}%;background:${v >= 4 ? 'var(--corp-avariya)' : v >= 3 ? 'var(--corp-orange)' : 'var(--corp-yellow)'}"></b></div><div class="num">${v}</div></div>`;
+    return `<div class="cat"><div>${CAT[c]}</div><div class="bar bar--plain"><b style="left:0;width:${v * 20}%;background:${v >= 4 ? 'var(--corp-avariya)' : v >= 3 ? 'var(--corp-orange)' : 'var(--corp-yellow)'}"></b></div><div class="num">${v}</div></div>`;
   }).join('');
   return `<div class="ev__head"><div class="impact ${impactClass(ev.impact)}">${fmtInt(ev.impact)}</div><h3 class="ev__title">${esc(ev.title)}</h3></div>
     <dl class="kv"><dt>Тон для компании</dt><dd>${tone}</dd>${ev.meta.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
-    <div class="ev__expl">${esc(ev.explanation)}${ev.technical ? `<div class="ev__tech"><b>Расчёт системы:</b> ${esc(ev.technical)}<br><span>Пересказ сделан ИИ по готовой оценке; числа считает код системы.</span></div>` : ''}</div>
+    <div class="ev__expl"><span id="explMain">${esc(ev.explanation)}</span>${ev.technical ? `<div class="ev__tech"><b>Расчёт системы:</b> ${esc(ev.technical)}<br><span>Пересказ сделан ИИ по готовой оценке; числа считает код системы.</span></div>` : ''}</div>
+    ${ev.aiNewsId ? `<div class="ai-box"><button class="btn btn--ghost" data-explain="${esc(ev.aiNewsId)}">${ev.hasAi ? 'Пересказать ИИ заново' : 'Объяснить с помощью ИИ'}</button><div id="aiMsg"></div></div>` : ''}
     <div class="ev__grid"><div><div class="section-title"><span>Категории риска, 0–5</span><i></i></div>${cats}</div>
       <div><div class="section-title"><span>Подразделения</span><i></i></div>${ev.departments.length ? ev.departments.map((d) => `<div class="chip" style="display:inline-block;margin:0 6px 6px 0">${esc(d)}</div>`).join('') : '<div class="empty">не определены</div>'}</div></div>
     ${ev.text ? `<div class="ev__text">${esc(ev.text).replace(/\n/g, '<br>')}</div>` : ''}
@@ -285,6 +286,49 @@ document.addEventListener('click', (ev) => {
   if (ev.target.matches('[data-close]') || ev.target.classList.contains('modal')) ev.target.closest('.modal').hidden = true;
 });
 document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') document.querySelectorAll('.modal').forEach((m) => { m.hidden = true; }); });
+/* ---------- Объяснение ИИ по кнопке ---------- */
+document.addEventListener('click', async (ev) => {
+  const b = ev.target.closest('[data-explain]');
+  if (!b) return;
+  b.disabled = true; b.textContent = 'ИИ думает…';
+  try {
+    const r = await api(`/api/news/${encodeURIComponent(b.dataset.explain)}/explain`, { method: 'POST' });
+    if (r.ok) {
+      $('#aiMsg').innerHTML = `<div class="ai-msg"><b>Пересказ ИИ</b> (${esc(r.model)}): ${esc(r.text)}<br><span class="note">Числа и оценку считает код системы, ИИ только пересказывает.</span></div>`;
+      b.textContent = 'Пересказать ИИ заново';
+    } else {
+      $('#aiMsg').innerHTML = `<div class="ai-msg">${esc(r.message)}</div>`;
+      b.textContent = 'Объяснить с помощью ИИ';
+    }
+  } catch (e) {
+    $('#aiMsg').innerHTML = `<div class="ai-msg">Не удалось обратиться к серверу: ${esc(e.message)}</div>`;
+  }
+  b.disabled = false;
+});
+
+/* ---------- Кнопка «Собрать новости» ---------- */
+function collectInfo(st) {
+  const t = (iso) => iso ? new Date(iso).toTimeString().slice(0, 5) : '';
+  if (st.running) return 'Идёт сбор новостей…';
+  const parts = [];
+  if (st.finished_at) parts.push(`Сбор в ${t(st.finished_at)}${st.new_news != null ? `: новых ${st.new_news}` : ''}`);
+  if (st.next_run_at) parts.push(`следующий в ${t(st.next_run_at)}`);
+  return parts.join(', ');
+}
+async function pollCollect(wasRunning) {
+  const st = await api('/api/collect/status');
+  $('#collectInfo').textContent = collectInfo(st);
+  $('#collectBtn').disabled = st.running;
+  $('#collectBtn').textContent = st.running ? 'Собираем…' : 'Собрать новости';
+  if (st.running) setTimeout(() => pollCollect(true), 3000);
+  else if (wasRunning) refresh();
+}
+$('#collectBtn').addEventListener('click', async () => {
+  $('#collectBtn').disabled = true;
+  await api('/api/collect', { method: 'POST' });
+  pollCollect(true);
+});
+
 $('#openCheck').addEventListener('click', () => { $('#checkResult').innerHTML = ''; $('#checkModal').hidden = false; });
 $('#kindTabs').addEventListener('click', (ev) => {
   const b = ev.target.closest('.tab'); if (!b) return;
@@ -297,5 +341,7 @@ $('#depSel').addEventListener('change', (ev) => { state.dep = ev.target.value; r
 let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => state.index && renderChart(state.index.history, state.feed30), 150); });
 
 loadFilters();
+pollCollect(false);
+setInterval(() => pollCollect(false), 60 * 1000);
 refresh();
 setInterval(refresh, 5 * 60 * 1000);

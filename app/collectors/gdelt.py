@@ -45,7 +45,7 @@ class GdeltCollector(Collector):
                 "startdatetime": _gdelt_dt(start), "enddatetime": _gdelt_dt(end),
             }
             data = None
-            for attempt in range(3):
+            for attempt in range(3 if backfill_days else 1):  # в частом плановом сборе не ждём долгих повторов
                 try:
                     data = net.get(API, params=params, timeout=60).json()
                     break

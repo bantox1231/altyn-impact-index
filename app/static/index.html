@@ -6,14 +6,15 @@
 <title>Индекс влияния внешней среды — Альянс Алтын</title>
 <link rel="icon" href="/static/brand/favicon-color.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/static/brand/tokens.css">
-<link rel="stylesheet" href="/static/app.css">
+<link rel="stylesheet" href="/static/app.css?v=3">
 </head>
 <body>
 <header class="topbar">
   <div class="wrap topbar__in">
     <img class="topbar__logo" src="/static/brand/logo-color-black.svg" alt="Альянс Алтын">
     <div class="topbar__title">Индекс влияния внешней среды</div>
-    <div class="topbar__meta" id="updated">—</div>
+    <div class="topbar__meta"><span id="updated">—</span><br><span id="collectInfo"></span></div>
+    <button class="btn btn--ghost" id="collectBtn">Собрать новости</button>
     <button class="btn btn--primary" id="openCheck">Проверить новость</button>
   </div>
 </header>
@@ -122,13 +123,23 @@
       <button class="btn btn--primary" type="submit">Оценить</button>
     </form>
     <div class="upload">
-      <span>Или файлом CSV / JSON (колонки title, text, source, published_at, url):</span>
-      <input type="file" id="checkFile" accept=".csv,.json">
+      <b>Или загрузите файл с новостями: CSV, JSON или Excel (.xlsx)</b>
+      <ul class="guide">
+        <li>Одна строка (или один объект в JSON) — одна новость. Первая строка CSV/Excel — названия колонок.</li>
+        <li>Колонки по-русски или по-английски: <code>заголовок</code>/<code>title</code> (обязательно, либо текст),
+          <code>текст</code>/<code>text</code>, <code>источник</code>/<code>source</code>,
+          <code>дата</code>/<code>published_at</code>, <code>ссылка</code>/<code>url</code>. Лишние колонки не мешают.</li>
+        <li>Дата: <code>2026-12-10</code>, <code>2026-12-10 09:00</code>, <code>10.12.2026</code> или ячейка-дата Excel. Нет даты — берётся текущее время.</li>
+        <li>CSV: разделитель запятая, точка с запятой или табуляция; кодировка UTF-8 или Windows-1251 (как сохраняет Excel).</li>
+        <li>Образцы: <a href="/static/samples/news_sample.csv" download>news_sample.csv</a>,
+          <a href="/static/samples/news_sample.json" download>news_sample.json</a>.</li>
+      </ul>
+      <input type="file" id="checkFile" accept=".csv,.json,.xlsx,.txt">
     </div>
     <div id="checkResult"></div>
   </div>
 </div>
 
-<script src="/static/app.js"></script>
+<script src="/static/app.js?v=3"></script>
 </body>
 </html>
