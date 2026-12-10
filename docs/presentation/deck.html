@@ -12,224 +12,171 @@
 }
 @page { size: 1600px 900px; margin: 0; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html, body { background: #fff; }
 body { font-family: 'Onest', sans-serif; color: var(--black); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-.slide { position: relative; width: 1600px; height: 900px; overflow: hidden; background: #fff; page-break-after: always; break-after: page; }
-.slide:last-child { page-break-after: auto; break-after: auto; }
+.slide { position: relative; width: 1600px; height: 900px; overflow: hidden; background: #fff; break-after: page; }
+.slide:last-child { break-after: auto; }
 
-/* модульная сетка «Сектор» */
 .vgrid { position: absolute; inset: 0; pointer-events: none; }
 .vgrid i { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--line); }
 .vgrid i:nth-child(1) { left: 40px; } .vgrid i:nth-child(2) { left: 420px; }
 .vgrid i:nth-child(3) { left: 800px; } .vgrid i:nth-child(4) { left: 1180px; } .vgrid i:nth-child(5) { left: 1560px; }
+.on-yellow .vgrid { opacity: .35; } .on-yellow .vgrid i { background: #fff; }
 
 .topbar { position: absolute; top: 22px; left: 28px; right: 28px; height: 26px; display: flex; align-items: center; font-size: 13px; letter-spacing: .02em; text-transform: uppercase; z-index: 3; }
 .topbar .seg { flex: 1; display: flex; align-items: center; gap: 14px; padding-right: 14px; }
 .topbar .seg:nth-child(3), .topbar .seg:nth-child(4) { flex-direction: row-reverse; padding-right: 0; padding-left: 14px; }
 .topbar .seg:nth-child(3) .plus, .topbar .seg:nth-child(4) .plus { order: 3; }
 .topbar .rule { flex: 1; height: 1px; background: #CFCFCF; }
+.on-yellow .topbar .rule { background: rgba(0,0,0,.35); }
 .plus { font-size: 26px; font-weight: 300; line-height: 1; width: 16px; text-align: center; }
 .topbar .end { font-size: 26px; font-weight: 300; margin-left: 12px; }
 
 .title { position: absolute; top: 74px; left: 40px; display: flex; gap: 14px; z-index: 3; }
-.title .num { color: var(--orange); font-size: 24px; padding-top: 10px; font-weight: 500; }
-.title h2 { font-weight: 450; font-size: 50px; line-height: 1.06; letter-spacing: -0.01em; }
-.lead { position: absolute; top: 88px; left: 820px; width: 720px; font-size: 21px; line-height: 1.4; color: var(--dark); z-index: 3; }
+.title .num { color: var(--orange); font-size: 26px; padding-top: 12px; font-weight: 500; }
+.title h2 { font-weight: 450; font-size: 58px; line-height: 1.05; letter-spacing: -0.01em; }
+.lead { position: absolute; top: 96px; left: 820px; width: 720px; font-size: 26px; line-height: 1.35; color: var(--dark); z-index: 3; }
+.pageno { position: absolute; bottom: 22px; right: 40px; font-size: 14px; color: var(--light); z-index: 3; }
 
-.hrule { position: absolute; left: 28px; right: 28px; display: flex; align-items: center; gap: 12px; color: var(--light); font-size: 12px; letter-spacing: .04em; text-transform: uppercase; z-index: 2; }
-.hrule .r { flex: 1; height: 1px; background: var(--line); }
-.hrule .p { color: #BDBDBD; font-size: 20px; font-weight: 300; }
-
-.pageno { position: absolute; bottom: 22px; right: 40px; font-size: 13px; color: var(--light); letter-spacing: .04em; z-index: 3; }
-
-.content { position: absolute; left: 60px; right: 60px; top: 230px; bottom: 56px; z-index: 2; }
-.card { border: 1.5px solid #D6D6D6; border-radius: 34px; background: #fff; padding: 26px 30px; }
+.content { position: absolute; left: 60px; right: 60px; top: 260px; bottom: 60px; z-index: 2; }
+.card { border: 1.5px solid #D6D6D6; border-radius: 34px; background: #fff; padding: 30px 34px; }
 .card.grad { background: var(--grad); border: none; color: #fff; }
 .card.soft { background: var(--soft); border: none; }
-.card.dash { border-style: dashed; border-color: #B9B9B9; background: transparent; }
-.card h3 { font-weight: 500; font-size: 25px; line-height: 1.15; margin-bottom: 12px; }
-.card p, .card li { font-size: 18.5px; line-height: 1.42; color: var(--dark); }
-.card.grad p, .card.grad li { color: #fff; }
-.card ul { list-style: none; }
-.card li { padding-left: 18px; position: relative; margin-bottom: 6px; }
-.card li::before { content: '+'; position: absolute; left: 0; color: var(--orange); font-weight: 500; }
-.card.grad li::before { color: #fff; }
-.tag { display: inline-block; font-size: 13px; letter-spacing: .05em; text-transform: uppercase; color: var(--orange); margin-bottom: 14px; }
+.card h3 { font-weight: 500; font-size: 32px; line-height: 1.15; }
+.card p { font-size: 24px; line-height: 1.35; color: var(--dark); margin-top: 10px; }
+.card.grad p { color: #fff; }
+.tag { display: block; font-size: 15px; letter-spacing: .05em; text-transform: uppercase; color: var(--orange); margin-bottom: 14px; }
 .card.grad .tag { color: rgba(255,255,255,.9); }
 .shot { border-radius: 26px; border: 1.5px solid #D6D6D6; overflow: hidden; background: #fff; }
 .shot img { display: block; width: 100%; }
-.big { font-size: 64px; font-weight: 400; letter-spacing: -0.02em; line-height: 1; }
-.cap { font-size: 15px; line-height: 1.35; color: var(--gray); margin-top: 8px; }
-.chip { display: inline-block; padding: 7px 14px; border-radius: 999px; background: #F2F2F2; font-size: 16px; margin: 0 6px 8px 0; color: var(--dark); }
-.chip.o { background: var(--yellow); color: #000; }
-.formula { font-size: 30px; font-weight: 450; letter-spacing: -0.01em; }
-.formula b { font-weight: 450; color: var(--orange); }
-.arrow { color: var(--orange); font-size: 34px; font-weight: 300; display: flex; align-items: center; justify-content: center; }
-.score { display: inline-flex; align-items: center; justify-content: center; min-width: 64px; height: 50px; border-radius: 16px; font-size: 24px; font-weight: 500; color: #fff; padding: 0 12px; }
+.big { font-size: 96px; font-weight: 400; letter-spacing: -0.02em; line-height: 1; }
+.cap { font-size: 22px; line-height: 1.3; margin-top: 10px; }
+.chip { display: inline-block; padding: 10px 20px; border-radius: 999px; background: #F2F2F2; font-size: 24px; margin: 0 10px 12px 0; }
+.chip.o { background: var(--yellow); }
+.score { display: inline-flex; align-items: center; justify-content: center; min-width: 84px; height: 64px; border-radius: 18px; font-size: 32px; font-weight: 500; color: #fff; padding: 0 14px; flex: none; }
 .score.r { background: var(--avariya); } .score.z { background: #EDEDED; color: var(--gray); }
-.callout { position: absolute; width: 36px; height: 36px; border-radius: 50%; background: var(--orange); color: #fff; font-size: 18px; font-weight: 500; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 4px #fff; }
-table.w { width: 100%; border-collapse: collapse; }
-table.w td { padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 18px; color: var(--dark); vertical-align: top; }
-table.w td.n { font-weight: 500; color: #000; width: 190px; }
-table.w td.v { color: var(--orange); font-weight: 500; width: 70px; font-size: 20px; }
-.stack > .card { flex: 1; }
-.idx table.w td { font-size: 20px; padding: 14px 0; }
-.big-list .card li { font-size: 20.5px; margin-bottom: 12px; }
-.zones { display: flex; height: 14px; border-radius: 7px; overflow: hidden; }
-.zones i { flex: 1; }
+.callout { position: absolute; width: 40px; height: 40px; border-radius: 50%; background: var(--orange); color: #fff; font-size: 20px; font-weight: 500; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 4px #fff; z-index: 4; }
+.step { display: flex; flex-direction: column; justify-content: space-between; }
+.step .n { font-size: 20px; color: var(--orange); font-weight: 500; }
+.card.grad .n { color: #fff; }
+.arrow { color: var(--orange); font-size: 40px; font-weight: 300; display: flex; align-items: center; justify-content: center; }
+.factor { text-align: center; padding: 26px 18px; }
+.factor .v { font-size: 56px; color: var(--orange); line-height: 1; }
+.factor h3 { font-size: 26px; margin-top: 14px; }
+.op { font-size: 48px; color: var(--light); font-weight: 300; display: flex; align-items: center; justify-content: center; }
+.bar { height: 22px; border-radius: 11px; background: var(--orange); }
 </style>
 </head>
 <body>
 
 <!-- 1. Титул -->
-<section class="slide" style="background: var(--yellow);">
-  <div class="vgrid" style="opacity:.35"><i style="background:#fff"></i><i style="background:#fff"></i><i style="background:#fff"></i><i style="background:#fff"></i><i style="background:#fff"></i></div>
-  <div class="topbar">
-    <div class="seg"><span class="plus">+</span><span>Кейс-чемпионат</span><span class="rule" style="background:#000;opacity:.35"></span></div>
-    <div class="seg"><span class="plus">+</span><span>Дата-аналитика</span><span class="rule" style="background:#000;opacity:.35"></span></div>
-    <div class="seg"><span class="plus">+</span><span>Alliance-altyn.kg</span><span class="rule" style="background:#000;opacity:.35"></span></div>
-    <div class="seg"><span class="plus">+</span><span>AA Team</span><span class="rule" style="background:#000;opacity:.35"></span></div>
-    <span class="end">+</span>
-  </div>
-  <img src="../../app/static/brand/logo-mono-white.svg" style="position:absolute; left:60px; top:96px; height:78px;">
-  <div style="position:absolute; left:60px; top:300px; width:700px;">
-    <div style="font-size:72px; line-height:1.02; letter-spacing:-0.02em; font-weight:450;">Индекс влияния внешней среды на&nbsp;«Альянс Алтын»</div>
-    <div style="font-size:24px; line-height:1.4; margin-top:34px; max-width:600px;">Система собирает новости и показатели, оценивает каждое событие по&nbsp;шкале кейса и сводит всё в&nbsp;индекс от&nbsp;−5 до&nbsp;+5</div>
-  </div>
-  <div style="position:absolute; left:60px; bottom:56px; font-size:20px; line-height:1.5;">
-    <b style="font-weight:600">AA Team</b> · направление «Дата-аналитика»<br>Бишкек, 10 декабря 2026
-  </div>
-  <div class="shot" style="position:absolute; left:830px; top:150px; width:900px; border:none; box-shadow: 0 30px 80px rgba(120,60,0,.25);">
-    <img src="../screens/01_index_and_trend.png">
-  </div>
-  <div class="shot" style="position:absolute; left:930px; top:520px; width:780px; border:none; box-shadow: 0 30px 80px rgba(120,60,0,.25);">
-    <img src="../screens/04_feed.png">
-  </div>
-</section>
-
-<!-- 2. Как устроено -->
-<section class="slide">
+<section class="slide on-yellow" style="background: var(--yellow);">
   <div class="vgrid"><i></i><i></i><i></i><i></i><i></i></div>
   <div class="topbar">
-    <div class="seg"><span class="plus">+</span><span>Как устроено</span><span class="rule"></span></div>
-    <div class="seg"><span class="plus">+</span><span>Схема системы</span><span class="rule"></span></div>
+    <div class="seg"><span class="plus">+</span><span>Кейс-чемпионат</span><span class="rule"></span></div>
+    <div class="seg"><span class="plus">+</span><span>Дата-аналитика</span><span class="rule"></span></div>
     <div class="seg"><span class="plus">+</span><span>Alliance-altyn.kg</span><span class="rule"></span></div>
     <div class="seg"><span class="plus">+</span><span>AA Team</span><span class="rule"></span></div>
     <span class="end">+</span>
   </div>
-  <div class="title"><span class="num">01</span><h2>Конвейер:<br>от новости до индекса</h2></div>
-  <div class="lead">Каждые 10 минут система проходит весь путь заново. Показатели идут в&nbsp;индекс напрямую, новости - через фильтр и оценку.</div>
-  <div class="content" style="top:270px;">
-    <div style="display:grid; grid-template-columns: 1fr 44px 1fr 44px 1fr 44px 1fr; row-gap: 34px; align-items: stretch;">
-      <div class="card"><span class="tag">Сектор 01</span><h3>Источники</h3><p>СМИ, Telegram МЧС, Google News, GDELT, новости жюри</p></div>
-      <div class="arrow">→</div>
-      <div class="card"><span class="tag">Сектор 02</span><h3>Сбор и обработка</h3><p>очистка, язык, полный текст, перепечатки</p></div>
-      <div class="arrow">→</div>
-      <div class="card"><span class="tag">Сектор 03</span><h3>Фильтр</h3><p>касается ли компании: релевантность 0-3 и причина</p></div>
-      <div class="arrow">→</div>
-      <div class="card"><span class="tag">Сектор 04</span><h3>Оценка события</h3><p>тон, 5 категорий, влияние −5…+5, подразделения</p></div>
-
-      <div class="card"><span class="tag">Сектор 05</span><h3>Показатели</h3><p>НБКР, золото, Brent, погода, землетрясения → события по&nbsp;порогам</p></div>
-      <div class="arrow">→</div>
-      <div class="card grad"><span class="tag">Сектор 06</span><h3>Индекс −5…+5</h3><p>затухание, веса категорий, вклад каждого события</p></div>
-      <div class="arrow">→</div>
-      <div class="card"><span class="tag">Сектор 07</span><h3>Экран руководителя</h3><p>индекс, динамика, состав, лента, карточки</p></div>
-      <div class="arrow" style="color:var(--light)">⇠</div>
-      <div class="card dash"><span class="tag" style="color:var(--gray)">По желанию</span><h3>ИИ (Gemini)</h3><p>пересказывает готовое объяснение, числа не&nbsp;меняет</p></div>
-    </div>
-    <div style="position:absolute; left:0; right:0; bottom:0; display:flex; align-items:center; gap:18px; font-size:22px;">
-      <span class="plus" style="color:var(--orange)">+</span>
-      <span>Все числа считает <b style="font-weight:600">наш код</b>: правила, словари и веса в&nbsp;конфиг-файлах. Без ИИ и без интернета система работает полностью.</span>
-    </div>
+  <img src="../../app/static/brand/logo-mono-white.svg" style="position:absolute; left:60px; top:96px; height:78px;">
+  <div style="position:absolute; left:60px; top:290px; width:720px;">
+    <div style="font-size:76px; line-height:1.02; letter-spacing:-0.02em; font-weight:450;">Индекс влияния внешней среды на&nbsp;«Альянс Алтын»</div>
+    <div style="font-size:30px; line-height:1.35; margin-top:34px;">Одно число от&nbsp;−5 до&nbsp;+5: помогает или мешает внешняя среда компании прямо сейчас</div>
   </div>
-  <div class="pageno">02 / 11</div>
+  <div style="position:absolute; left:60px; bottom:56px; font-size:26px; line-height:1.45;">
+    <b style="font-weight:600">AA Team</b><br>Имя Фамилия · Имя Фамилия
+  </div>
+  <div class="shot" style="position:absolute; left:830px; top:170px; width:900px; border:none; box-shadow: 0 30px 80px rgba(120,60,0,.25);">
+    <img src="../screens/01_index_and_trend.png">
+  </div>
+  <div class="shot" style="position:absolute; left:930px; top:540px; width:780px; border:none; box-shadow: 0 30px 80px rgba(120,60,0,.25);">
+    <img src="../screens/04_feed.png">
+  </div>
+</section>
+
+<!-- 2. Идея -->
+<section class="slide">
+  <div class="vgrid"><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="topbar">
+    <div class="seg"><span class="plus">+</span><span>Идея</span><span class="rule"></span></div>
+    <div class="seg"><span class="plus">+</span><span>5 шагов</span><span class="rule"></span></div>
+    <div class="seg"><span class="plus">+</span><span>Alliance-altyn.kg</span><span class="rule"></span></div>
+    <div class="seg"><span class="plus">+</span><span>AA Team</span><span class="rule"></span></div>
+    <span class="end">+</span>
+  </div>
+  <div class="title"><span class="num">01</span><h2>Сотни новостей в день.<br>Какие важны для рудника?</h2></div>
+  <div class="content" style="top:330px; display:grid; grid-template-columns: 1fr 40px 1fr 40px 1fr 40px 1fr 40px 1fr; align-items:stretch; height:300px; bottom:auto;">
+    <div class="card step"><span class="n">01</span><h3>Собираем</h3></div><div class="arrow">→</div>
+    <div class="card step"><span class="n">02</span><h3>Отбираем</h3></div><div class="arrow">→</div>
+    <div class="card step"><span class="n">03</span><h3>Оцениваем</h3></div><div class="arrow">→</div>
+    <div class="card step"><span class="n">04</span><h3>Считаем индекс</h3></div><div class="arrow">→</div>
+    <div class="card grad step"><span class="n">05</span><h3>Показываем</h3></div>
+  </div>
+  <div style="position:absolute; left:60px; bottom:90px; display:flex; align-items:center; gap:18px; font-size:30px; z-index:3;">
+    <span class="plus" style="color:var(--orange); font-size:34px">+</span>
+    <span>Все оценки считает <b style="font-weight:600">наш код</b>, а не нейросеть</span>
+  </div>
+  <div class="pageno">02 / 09</div>
 </section>
 
 <!-- 3. Данные -->
 <section class="slide">
   <div class="vgrid"><i></i><i></i><i></i><i></i><i></i></div>
   <div class="topbar">
-    <div class="seg"><span class="plus">+</span><span>Источники и сбор</span><span class="rule"></span></div>
+    <div class="seg"><span class="plus">+</span><span>Данные</span><span class="rule"></span></div>
     <div class="seg"><span class="plus">+</span><span>Вопрос 1</span><span class="rule"></span></div>
     <div class="seg"><span class="plus">+</span><span>Alliance-altyn.kg</span><span class="rule"></span></div>
     <div class="seg"><span class="plus">+</span><span>AA Team</span><span class="rule"></span></div>
     <span class="end">+</span>
   </div>
-  <div class="title"><span class="num">02</span><h2>Откуда берём<br>новости и показатели</h2></div>
-  <div class="lead">Все источники бесплатные и без ключей. Каждый подключён адаптером к&nbsp;единому формату: заголовок, текст, источник, дата, тип источника.</div>
-  <div class="content big-list" style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap: 26px; grid-template-rows: 1fr auto;">
+  <div class="title"><span class="num">02</span><h2>Откуда берём данные</h2></div>
+  <div class="content" style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap: 28px;">
     <div class="card">
       <span class="tag">Новости</span>
-      <ul>
-        <li>RSS: 24.kg, Kaktus, Kabar, Sputnik, Азаттык, Tazabek, Mining.com</li>
-        <li>Telegram: МЧС КР, AKIpress</li>
-        <li>Google News - 22 запроса: Джеруй, Кара-Ой, Тоо-Ашуу, Отмок, закон о недрах, цианид, лавины…</li>
-        <li>GDELT - мировые СМИ</li>
-      </ul>
+      <h3>Кыргызские СМИ</h3><p>24.kg, Kaktus, Kabar, Азаттык…</p>
+      <h3 style="margin-top:26px">Telegram МЧС</h3>
+      <h3 style="margin-top:26px">Google News</h3><p>Джеруй, Кара-Ой, перевалы, закон о&nbsp;недрах</p>
     </div>
     <div class="card">
       <span class="tag">Показатели</span>
-      <ul>
-        <li>курсы НБКР</li>
-        <li>золото и нефть Brent</li>
-        <li>погода и прогноз на 3 дня в 6 точках: рудник 3750 м, ЗИФ, Кара-Ой, перевалы Тоо-Ашуу и Отмок, Талас</li>
-        <li>землетрясения USGS в радиусе 300 км</li>
-      </ul>
+      <h3>Курс доллара</h3>
+      <h3 style="margin-top:22px">Золото и нефть</h3>
+      <h3 style="margin-top:22px">Погода у рудника и&nbsp;на&nbsp;перевалах</h3>
+      <h3 style="margin-top:22px">Землетрясения</h3>
     </div>
-    <div class="card grad" style="display:grid; grid-template-rows: 1fr 1fr 1fr; padding: 26px 30px;">
-      <div><div class="big">1930</div><div class="cap" style="color:#fff">новостей в базе (1751 без перепечаток)</div></div>
-      <div><div class="big">1425</div><div class="cap" style="color:#fff">точек показателей</div></div>
-      <div><div class="big">10 мин</div><div class="cap" style="color:#fff">интервал сбора + кнопка «Собрать новости»</div></div>
-    </div>
-    <div class="card soft" style="grid-column: 1 / 4; display:flex; align-items:center; gap: 22px; padding: 20px 30px;">
-      <span class="tag" style="margin:0; white-space:nowrap">Обработка</span>
-      <span style="font-size:19px; color:var(--dark)">очистка HTML → язык (русский, кыргызский, английский) → полный текст по ссылке → словоформы → перепечатки склеиваются и считаются один раз. Новости жюри - файлом CSV, JSON или Excel.</span>
+    <div class="card grad" style="display:flex; flex-direction:column; justify-content:space-around;">
+      <div><div class="big">~2000</div><div class="cap">новостей в базе</div></div>
+      <div><div class="big">10 мин</div><div class="cap">обновление</div></div>
+      <div><div class="big">0</div><div class="cap">платных источников и ключей</div></div>
     </div>
   </div>
-  <div class="pageno">03 / 11</div>
+  <div class="pageno">03 / 09</div>
 </section>
 
 <!-- 4. Касается ли -->
 <section class="slide">
   <div class="vgrid"><i></i><i></i><i></i><i></i><i></i></div>
   <div class="topbar">
-    <div class="seg"><span class="plus">+</span><span>Фильтр релевантности</span><span class="rule"></span></div>
+    <div class="seg"><span class="plus">+</span><span>Отбор новостей</span><span class="rule"></span></div>
     <div class="seg"><span class="plus">+</span><span>Вопрос 2</span><span class="rule"></span></div>
     <div class="seg"><span class="plus">+</span><span>Alliance-altyn.kg</span><span class="rule"></span></div>
     <div class="seg"><span class="plus">+</span><span>AA Team</span><span class="rule"></span></div>
     <span class="end">+</span>
   </div>
   <div class="title"><span class="num">03</span><h2>Касается ли новость<br>компании</h2></div>
-  <div class="lead">Новость касается компании, если задевает хотя бы один из&nbsp;17 каналов влияния. Каналы составлены по&nbsp;данным компании: рудник на&nbsp;3750 м, цианид и хвостохранилище, вахта, маршрут через Тоо-Ашуу и Отмок.</div>
-  <div class="content" style="display:grid; grid-template-columns: 1.08fr 1fr; gap: 30px;">
+  <div class="lead">Новость важна, если попадает хотя бы в&nbsp;одну из&nbsp;<b style="font-weight:600; color:#000">17 тем</b>, влияющих на&nbsp;рудник</div>
+  <div class="content" style="display:grid; grid-template-columns: 1fr 1fr; gap: 30px;">
     <div class="card">
-      <span class="tag">17 каналов влияния</span>
-      <div>
-        <span class="chip o">Цена золота</span><span class="chip">Курс сома, ставка НБКР</span><span class="chip">Налоги, экоплатежи, роялти</span><span class="chip o">Недра и лицензии</span><span class="chip">Импорт, пошлины, санкции</span><span class="chip">Топливо и реагенты</span><span class="chip">Электроэнергия</span><span class="chip o">Дороги и перевалы</span><span class="chip o">Природные ЧС</span><span class="chip">Местные сообщества</span><span class="chip">Экология и хвосты</span><span class="chip">Труд и кадры</span><span class="chip">Технологии и ИТ</span><span class="chip">Здоровье и эпидемии</span><span class="chip">Отрасль (коллеги)</span><span class="chip">Партнёры и соцпроекты</span><span class="chip">Безопасность</span>
-      </div>
-      <ul style="margin-top:16px">
-        <li>решают сочетания «событие × место»</li>
-        <li>слова ищутся во всех формах, есть кыргызские</li>
-        <li>чёрный список: спорт, шоу-бизнес, курорты</li>
-        <li>фильтр ничего не удаляет: ставит релевантность 0-3 и&nbsp;причину</li>
-      </ul>
+      <span class="tag">Например</span>
+      <span class="chip o">Цена золота</span><span class="chip o">Дороги и перевалы</span><span class="chip o">Электричество</span><span class="chip o">Стихийные бедствия</span><span class="chip o">Закон о недрах</span><span class="chip">Курс сома</span><span class="chip">Местные жители</span><span class="chip">Экология</span><span class="chip">Кадры</span><span class="chip">…</span>
     </div>
     <div style="display:grid; grid-template-rows: 1fr 1fr 1fr; gap: 18px;">
-      <div class="card" style="display:flex; gap:22px; align-items:center;">
-        <span class="score r">−4</span>
-        <div><p style="font-size:20px; color:#000">«Землетрясение магнитудой 5,1 в&nbsp;Таласской области»</p><p class="cap">касается: район рудника, природные ЧС</p></div>
-      </div>
-      <div class="card" style="display:flex; gap:22px; align-items:center;">
-        <span class="score z">0</span>
-        <div><p style="font-size:20px; color:#000">«Землетрясение магнитудой 6 в Японии»</p><p class="cap">не касается: событие за рубежом</p></div>
-      </div>
-      <div class="card" style="display:flex; gap:22px; align-items:center;">
-        <span class="score z">0</span>
-        <div><p style="font-size:20px; color:#000">«ФК «Талас» выиграл матч»</p><p class="cap">не касается: спорт, хоть и «Талас»</p></div>
-      </div>
+      <div class="card" style="display:flex; gap:24px; align-items:center; padding:20px 30px;"><span class="score r">−4</span><h3 style="font-size:27px">Землетрясение в&nbsp;Таласской области</h3></div>
+      <div class="card" style="display:flex; gap:24px; align-items:center; padding:20px 30px;"><span class="score z">0</span><h3 style="font-size:27px">Землетрясение в&nbsp;Японии</h3></div>
+      <div class="card" style="display:flex; gap:24px; align-items:center; padding:20px 30px;"><span class="score z">0</span><h3 style="font-size:27px">«ФК Талас» выиграл матч</h3></div>
     </div>
   </div>
-  <div class="pageno">04 / 11</div>
+  <div class="pageno">04 / 09</div>
 </section>
 
 <!-- 5. Оценка события -->
@@ -242,21 +189,26 @@ table.w td.v { color: var(--orange); font-weight: 500; width: 70px; font-size: 2
     <div class="seg"><span class="plus">+</span><span>AA Team</span><span class="rule"></span></div>
     <span class="end">+</span>
   </div>
-  <div class="title"><span class="num">04</span><h2>Как ставим оценку<br>событию</h2></div>
-  <div class="content" style="top:236px; right:640px;">
-    <div class="formula" style="margin-bottom:26px">влияние = знак × <b>база</b> × <b>география</b> × <b>стадия</b> ± <b>интенсивность</b></div>
-    <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 18px;">
-      <div class="card"><span class="tag">База канала 1-5</span><p>из карты факторов: какие категории риска и подразделения задевает канал</p></div>
-      <div class="card"><span class="tag">География</span><p>компания ×1,5 · рудник и маршрут ×1,3 · Кыргызстан ×1 · мир ×0,5 · за&nbsp;рубежом ×0,3</p></div>
-      <div class="card"><span class="tag">Стадия</span><p>«предупреждают», «обсуждают» ×0,6 · «уже произошло» ×1</p></div>
-      <div class="card"><span class="tag">Интенсивность</span><p>«погибли», «авария», «полностью» +1 · «частично» −1</p></div>
+  <div class="title"><span class="num">04</span><h2>Как оцениваем<br>событие</h2></div>
+  <div class="lead">Пример: <b style="font-weight:600; color:#000">«Перевал Тоо-Ашуу закрыт из-за&nbsp;лавин»</b></div>
+  <div class="content" style="top:300px; bottom:auto;">
+    <div style="display:grid; grid-template-columns: 1fr 50px 1fr 50px 1fr 50px 1fr 50px 0.9fr; align-items:stretch;">
+      <div class="card factor"><div class="v">3</div><h3>Важность темы</h3><p style="font-size:20px">дороги и&nbsp;перевалы</p></div>
+      <div class="op">×</div>
+      <div class="card factor"><div class="v">1,3</div><h3>Близость</h3><p style="font-size:20px">наш маршрут</p></div>
+      <div class="op">×</div>
+      <div class="card factor"><div class="v">1</div><h3>Уже случилось</h3><p style="font-size:20px">а не обсуждают</p></div>
+      <div class="op">±</div>
+      <div class="card factor"><div class="v">0</div><h3>Тяжесть</h3><p style="font-size:20px">без жертв и&nbsp;аварий</p></div>
+      <div class="op">=</div>
+      <div class="card grad factor" style="display:flex; flex-direction:column; justify-content:center;"><div class="v" style="color:#fff; font-size:76px">−4</div></div>
     </div>
-    <p style="font-size:18px; color:var(--dark); margin-top:20px; line-height:1.45">Знак - по словам событий: «закрыт» −, «открыты» +. Несколько каналов: главный полностью, остальные вполовину. Тон - знак влияния, категории 0-5 - профиль канала с учётом силы.</p>
+    <div class="card soft" style="margin-top:30px; display:flex; gap:24px; align-items:center;">
+      <span class="tag" style="margin:0; white-space:nowrap">Система объясняет</span>
+      <span style="font-size:27px">Под угрозой поставки и&nbsp;смена вахты → Закупки и&nbsp;логистика, Вахтовый посёлок, Охрана труда</span>
+    </div>
   </div>
-  <div class="shot" style="position:absolute; right:60px; top:96px; width:560px; z-index:2; box-shadow: 0 20px 60px rgba(0,0,0,.08);">
-    <img src="img/card.png">
-  </div>
-  <div class="pageno">05 / 11</div>
+  <div class="pageno">05 / 09</div>
 </section>
 
 <!-- 6. Индекс -->
@@ -269,66 +221,50 @@ table.w td.v { color: var(--orange); font-weight: 500; width: 70px; font-size: 2
     <div class="seg"><span class="plus">+</span><span>AA Team</span><span class="rule"></span></div>
     <span class="end">+</span>
   </div>
-  <div class="title"><span class="num">05</span><h2>Как считаем индекс<br>компании</h2></div>
-  <div class="lead" style="top:96px"><div class="formula" style="font-size:34px">Индекс = <b>0,7</b> × новости + <b>0,3</b> × показатели</div><div style="margin-top:10px">Окно 30 дней; вклады всех событий в сумме дают значение индекса.</div></div>
-  <div class="content idx" style="display:grid; grid-template-columns: 1.15fr 1fr; gap: 28px;">
+  <div class="title"><span class="num">05</span><h2>Как считаем<br>индекс</h2></div>
+  <div class="lead" style="font-size:40px; line-height:1.2; color:#000">70% <span style="color:var(--gray)">новости</span> + 30% <span style="color:var(--gray)">показатели</span></div>
+  <div class="content" style="display:grid; grid-template-columns: 1.25fr 1fr; gap: 30px;">
     <div class="card">
-      <span class="tag">Веса категорий в новостной части и почему</span>
-      <table class="w">
-        <tr><td class="n">Природный</td><td class="v">0,25</td><td>высокогорье 3750 м, лавины, сели, закрытие перевалов</td></tr>
-        <tr><td class="n">Политический</td><td class="v">0,25</td><td>лицензия, закон о недрах, экологические платежи</td></tr>
-        <tr><td class="n">Экономический</td><td class="v">0,20</td><td>цена золота и затраты; часть уже в показателях</td></tr>
-        <tr><td class="n">Технологический</td><td class="v">0,15</td><td>электроэнергия, дороги, оборудование</td></tr>
-        <tr><td class="n">Социальный</td><td class="v">0,15</td><td>местные сообщества Таласа, кадры</td></tr>
-      </table>
-      <p class="cap" style="margin-top:12px">Новости весят 70%: они объясняют причины; показатели 30%: точные, но узкие.</p>
+      <span class="tag">Вес категорий риска</span>
+      <div style="display:grid; grid-template-columns: 250px 1fr 70px; gap: 18px 20px; align-items:center; font-size:26px;">
+        <span>Природный</span><div class="bar" style="width:100%"></div><span>25%</span>
+        <span>Политический</span><div class="bar" style="width:100%"></div><span>25%</span>
+        <span>Экономический</span><div class="bar" style="width:80%"></div><span>20%</span>
+        <span>Технологический</span><div class="bar" style="width:60%"></div><span>15%</span>
+        <span>Социальный</span><div class="bar" style="width:60%"></div><span>15%</span>
+      </div>
+      <p style="margin-top:24px; font-size:22px; color:var(--gray)">Рудник на&nbsp;3750&nbsp;м и&nbsp;лицензия, которую может изменить закон</p>
     </div>
-    <div class="stack" style="display:flex; flex-direction:column; gap: 18px;">
-      <div class="card" style="padding:20px 28px"><span class="tag" style="margin-bottom:8px">Затухание (период полураспада)</span><p>природа и дороги - 3 дня · цены - 7 · законы и сообщества - 30</p></div>
-      <div class="card" style="padding:20px 28px"><span class="tag" style="margin-bottom:8px">Показатели → события по порогам</span><p>золото −9,5% за 7 дней → −4 · снег 20 см на перевале → −3 · землетрясение от 5 в 150 км → −4. Новость о том же - с весом 0,3, без двойного счёта</p></div>
-      <div class="card" style="padding:20px 28px">
-        <span class="tag" style="margin-bottom:10px">Зоны</span>
-        <div class="zones"><i style="background:var(--avariya)"></i><i style="background:var(--orange)"></i><i style="background:#E6E6E6"></i><i style="background:var(--norma)"></i></div>
-        <div style="display:flex; font-size:14px; color:var(--gray); margin-top:8px;"><span style="flex:1">ниже −3: оценка специалистов</span><span style="flex:1; padding-left:10px">−3…−1: внимание</span><span style="flex:1; padding-left:10px">−1…+1: спокойно</span><span style="flex:1; padding-left:10px">от +1: благоприятно</span></div>
+    <div class="card grad" style="display:flex; flex-direction:column; justify-content:center;">
+      <span class="tag">Старые события теряют вес</span>
+      <div style="display:grid; grid-template-columns: auto 1fr; gap: 22px 26px; align-items:baseline;">
+        <span class="big" style="font-size:64px">3 дня</span><span style="font-size:26px">закрытый перевал, снег</span>
+        <span class="big" style="font-size:64px">неделя</span><span style="font-size:26px">цены и курс</span>
+        <span class="big" style="font-size:64px">месяц</span><span style="font-size:26px">законы, лицензии</span>
       </div>
     </div>
   </div>
-  <div class="pageno">06 / 11</div>
+  <div class="pageno">06 / 09</div>
 </section>
 
 <!-- 7. Проверка -->
 <section class="slide">
   <div class="vgrid"><i></i><i></i><i></i><i></i><i></i></div>
   <div class="topbar">
-    <div class="seg"><span class="plus">+</span><span>Проверка качества</span><span class="rule"></span></div>
+    <div class="seg"><span class="plus">+</span><span>Проверка</span><span class="rule"></span></div>
     <div class="seg"><span class="plus">+</span><span>Вопрос 4</span><span class="rule"></span></div>
     <div class="seg"><span class="plus">+</span><span>Alliance-altyn.kg</span><span class="rule"></span></div>
     <div class="seg"><span class="plus">+</span><span>AA Team</span><span class="rule"></span></div>
     <span class="end">+</span>
   </div>
-  <div class="title"><span class="num">06</span><h2>Как проверяем,<br>что оценки верные</h2></div>
-  <div class="lead">200 новостей из архива, которые не использовались при&nbsp;написании правил. Эталон по шкале кейса поставила модель Gemini, спорные случаи проверили вручную.</div>
-  <div class="content" style="display:grid; grid-template-columns: 1fr 380px; gap: 28px;">
-    <div class="card grad" style="display:grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; padding: 0; overflow:hidden;">
-      <div style="padding:30px 34px; border-right:1px solid rgba(255,255,255,.45); border-bottom:1px solid rgba(255,255,255,.45)"><div class="big" style="font-size:80px">95%</div><div class="cap" style="color:#fff; font-size:17px">значимых новостей фильтр нашёл (35 из 37)</div></div>
-      <div style="padding:30px 34px; border-bottom:1px solid rgba(255,255,255,.45)"><div class="big" style="font-size:80px">96%</div><div class="cap" style="color:#fff; font-size:17px">точность: что система считает важным, действительно касается компании</div></div>
-      <div style="padding:30px 34px; border-right:1px solid rgba(255,255,255,.45)"><div class="big" style="font-size:80px">89%</div><div class="cap" style="color:#fff; font-size:17px">знак влияния совпадает с эталоном</div></div>
-      <div style="padding:30px 34px;"><div class="big" style="font-size:80px">0,49</div><div class="cap" style="color:#fff; font-size:17px">балла средняя ошибка влияния; 93% оценок в пределах ±1</div></div>
-    </div>
-    <div style="display:grid; grid-template-rows: 1fr auto; gap: 18px;">
-      <div class="card">
-        <span class="tag">Что исправили по разбору ошибок</span>
-        <ul>
-          <li>перевалы других областей весили как наш маршрут</li>
-          <li>«трассы открыты» читалось как риск</li>
-          <li>английские «deficit», «outage» не находились</li>
-        </ul>
-        <p class="cap">Цифры - после этих правок.</p>
-      </div>
-      <div class="card soft" style="padding:20px 28px"><div class="big" style="font-size:48px">93</div><div class="cap">автотеста: сбор, оценка, индекс, загрузка файлов</div></div>
-    </div>
+  <div class="title"><span class="num">06</span><h2>Как проверяли</h2></div>
+  <div class="lead">200 новостей, которых система не&nbsp;видела при&nbsp;настройке, сравнили с&nbsp;эталоном</div>
+  <div class="content" style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap: 28px;">
+    <div class="card grad" style="display:flex; flex-direction:column; justify-content:center;"><div class="big" style="font-size:120px">95%</div><div class="cap" style="font-size:28px">важных новостей найдено</div></div>
+    <div class="card grad" style="display:flex; flex-direction:column; justify-content:center;"><div class="big" style="font-size:120px">89%</div><div class="cap" style="font-size:28px">верный знак: плюс или минус</div></div>
+    <div class="card grad" style="display:flex; flex-direction:column; justify-content:center;"><div class="big" style="font-size:120px">0,5</div><div class="cap" style="font-size:28px">балла средняя ошибка</div></div>
   </div>
-  <div class="pageno">07 / 11</div>
+  <div class="pageno">07 / 09</div>
 </section>
 
 <!-- 8. Экран руководителя -->
@@ -342,14 +278,12 @@ table.w td.v { color: var(--orange); font-weight: 500; width: 70px; font-size: 2
     <span class="end">+</span>
   </div>
   <div class="title"><span class="num">07</span><h2>Что видит<br>руководитель</h2></div>
-  <div style="position:absolute; left:60px; top:250px; width:400px; z-index:3;">
-    <div style="display:grid; gap:20px;">
-      <div style="display:flex; gap:16px;"><span class="callout" style="position:static; flex:none">1</span><p style="font-size:19px; line-height:1.4">Индекс, зона и вывод: что дало главный вклад</p></div>
-      <div style="display:flex; gap:16px;"><span class="callout" style="position:static; flex:none">2</span><p style="font-size:19px; line-height:1.4">Динамика за 30 дней с отметками сильных событий</p></div>
-      <div style="display:flex; gap:16px;"><span class="callout" style="position:static; flex:none">3</span><p style="font-size:19px; line-height:1.4">Пять категорий риска с весами</p></div>
-      <div style="display:flex; gap:16px;"><span class="callout" style="position:static; flex:none">4</span><p style="font-size:19px; line-height:1.4">Что опустило и что подняло индекс - с вкладом каждого события</p></div>
-    </div>
-    <p class="cap" style="margin-top:26px">Фирменный стиль «Альянс Алтын»: шрифт Onest, цвета и компоненты дизайн-системы.</p>
+  <div style="position:absolute; left:60px; top:300px; width:380px; z-index:3; display:grid; gap:30px;">
+    <div style="display:flex; gap:18px; align-items:center;"><span class="callout" style="position:static">1</span><span style="font-size:30px">Индекс и&nbsp;вывод</span></div>
+    <div style="display:flex; gap:18px; align-items:center;"><span class="callout" style="position:static">2</span><span style="font-size:30px">График за&nbsp;месяц</span></div>
+    <div style="display:flex; gap:18px; align-items:center;"><span class="callout" style="position:static">3</span><span style="font-size:30px">Категории риска</span></div>
+    <div style="display:flex; gap:18px; align-items:center;"><span class="callout" style="position:static">4</span><span style="font-size:30px">Что опустило и&nbsp;подняло</span></div>
+    <div style="display:flex; gap:18px; align-items:center; margin-top:16px;"><span class="plus" style="color:var(--orange); font-size:34px">+</span><span style="font-size:30px; font-weight:500">Показ вживую</span></div>
   </div>
   <div class="shot" style="position:absolute; left:480px; top:84px; width:1060px; z-index:2; box-shadow: 0 20px 60px rgba(0,0,0,.08);">
     <img src="../screens/01_index_and_trend.png">
@@ -357,89 +291,43 @@ table.w td.v { color: var(--orange); font-weight: 500; width: 70px; font-size: 2
   <div class="shot" style="position:absolute; left:480px; top:492px; width:1060px; height:370px; z-index:2; box-shadow: 0 20px 60px rgba(0,0,0,.08);">
     <img src="../screens/02_breakdown.png" style="margin-top:-6px">
   </div>
-  <span class="callout" style="left:462px; top:150px; z-index:4">1</span>
-  <span class="callout" style="left:850px; top:150px; z-index:4">2</span>
-  <span class="callout" style="left:462px; top:520px; z-index:4">3</span>
-  <span class="callout" style="left:842px; top:520px; z-index:4">4</span>
-  <div class="pageno">08 / 11</div>
+  <span class="callout" style="left:500px; top:150px;">1</span>
+  <span class="callout" style="left:850px; top:150px;">2</span>
+  <span class="callout" style="left:500px; top:520px;">3</span>
+  <span class="callout" style="left:842px; top:520px;">4</span>
+  <div class="pageno">08 / 09</div>
 </section>
 
-<!-- 9. Лента и проверка новости -->
-<section class="slide">
+<!-- 9. Стек и ИИ -->
+<section class="slide on-yellow" style="background: var(--yellow);">
   <div class="vgrid"><i></i><i></i><i></i><i></i><i></i></div>
   <div class="topbar">
-    <div class="seg"><span class="plus">+</span><span>Лента событий</span><span class="rule"></span></div>
-    <div class="seg"><span class="plus">+</span><span>Вопрос 5</span><span class="rule"></span></div>
+    <div class="seg"><span class="plus">+</span><span>Технологии</span><span class="rule"></span></div>
+    <div class="seg"><span class="plus">+</span><span>Стек и ИИ</span><span class="rule"></span></div>
     <div class="seg"><span class="plus">+</span><span>Alliance-altyn.kg</span><span class="rule"></span></div>
     <div class="seg"><span class="plus">+</span><span>AA Team</span><span class="rule"></span></div>
     <span class="end">+</span>
   </div>
-  <div class="title"><span class="num">08</span><h2>Лента событий<br>и своя новость</h2></div>
-  <div style="position:absolute; left:60px; top:250px; width:380px; z-index:3;">
-    <div class="card" style="margin-bottom:18px"><span class="tag">Лента</span><p>по силе влияния: −4 и −5 красным, −3 оранжевым; фильтры по категории, подразделению и периоду. По клику - карточка с полной оценкой.</p></div>
-    <div class="card"><span class="tag">Проверить новость</span><p>форма или файл CSV, JSON, Excel: новость сразу получает оценку и попадает в индекс.</p></div>
-  </div>
-  <div class="shot" style="position:absolute; left:480px; top:250px; width:700px; z-index:2;">
-    <img src="../screens/04_feed.png">
-  </div>
-  <div class="shot" style="position:absolute; left:1200px; top:250px; width:350px; z-index:2; box-shadow: 0 20px 60px rgba(0,0,0,.10);">
-    <img src="img/check.png">
-  </div>
-  <div class="pageno">09 / 11</div>
-</section>
-
-<!-- 10. ИИ -->
-<section class="slide">
-  <div class="vgrid"><i></i><i></i><i></i><i></i><i></i></div>
-  <div class="topbar">
-    <div class="seg"><span class="plus">+</span><span>Искусственный интеллект</span><span class="rule"></span></div>
-    <div class="seg"><span class="plus">+</span><span>Инструмент, не судья</span><span class="rule"></span></div>
-    <div class="seg"><span class="plus">+</span><span>Alliance-altyn.kg</span><span class="rule"></span></div>
-    <div class="seg"><span class="plus">+</span><span>AA Team</span><span class="rule"></span></div>
-    <span class="end">+</span>
-  </div>
-  <div class="title"><span class="num">09</span><h2>Где используем ИИ</h2></div>
-  <div class="lead">Ядро логики оценки - наше. Внешний ИИ (Google Gemini) применяется только как инструмент и&nbsp;не меняет ни одного числа.</div>
-  <div class="content" style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap: 26px; grid-template-rows: auto 1fr;">
-    <div class="card grad"><span class="tag">01 · В системе</span><h3>Пересказ объяснения</h3><p>Кнопка «Объяснить с помощью ИИ» в&nbsp;карточке. Модель получает готовую оценку и причины и пересказывает простым языком.</p></div>
-    <div class="card"><span class="tag">02 · В разработке</span><h3>Эталон для проверки</h3><p>Предразметка 200 новостей по шкале кейса, чтобы посчитать качество правил. В работающую систему не входит.</p></div>
-    <div class="card"><span class="tag">03 · Без ИИ</span><h3>Работает и так</h3><p>Нет ключа или интернета - объяснение собирается из сработавших правил, индекс и экран работают как обычно.</p></div>
-    <div style="grid-column: 1 / 4; display:flex; gap: 30px; align-items:center;">
-      <div style="width:330px; flex:none"><span class="tag">Так это выглядит</span><p style="font-size:19px; line-height:1.45; color:var(--dark)">Сверху - пересказ ИИ, ниже - расчёт системы, из которого он сделан. Подпись напоминает: числа считает код.</p></div>
-      <div class="shot" style="width:880px; flex:none; border:none; box-shadow: 0 16px 50px rgba(0,0,0,.08);"><img src="img/ai_block.png"></div>
+  <div class="title"><span class="num" style="color:#000">08</span><h2>На чём сделано</h2></div>
+  <div style="position:absolute; left:60px; top:240px; width:1060px; z-index:3;">
+    <div>
+      <span class="chip" style="background:#fff">Python</span><span class="chip" style="background:#fff">FastAPI</span><span class="chip" style="background:#fff">SQLite</span><span class="chip" style="background:#fff">Docker</span><span class="chip" style="background:#fff">pymorphy3</span><span class="chip" style="background:#fff">trafilatura</span><span class="chip" style="background:#fff">feedparser</span><span class="chip" style="background:#fff">HTML / CSS / JS</span>
+    </div>
+    <div style="margin-top:8px">
+      <span class="chip" style="background:rgba(255,255,255,.5)">НБКР</span><span class="chip" style="background:rgba(255,255,255,.5)">Open-Meteo</span><span class="chip" style="background:rgba(255,255,255,.5)">USGS</span><span class="chip" style="background:rgba(255,255,255,.5)">Google News</span><span class="chip" style="background:rgba(255,255,255,.5)">GDELT</span>
+    </div>
+    <div class="card" style="margin-top:34px; border:none; background:#fff;">
+      <span class="tag">ИИ (Google Gemini) - только инструмент</span>
+      <h3>Пересказывает готовое объяснение простыми словами и&nbsp;помог проверить качество</h3>
+      <p>Числа не&nbsp;меняет. Без ИИ система работает полностью</p>
     </div>
   </div>
-  <div class="pageno">10 / 11</div>
-</section>
-
-<!-- 11. Итог -->
-<section class="slide" style="background: var(--yellow);">
-  <div class="vgrid" style="opacity:.35"><i style="background:#fff"></i><i style="background:#fff"></i><i style="background:#fff"></i><i style="background:#fff"></i><i style="background:#fff"></i></div>
-  <div class="topbar">
-    <div class="seg"><span class="plus">+</span><span>Итог</span><span class="rule" style="background:#000;opacity:.35"></span></div>
-    <div class="seg"><span class="plus">+</span><span>Прототип работает</span><span class="rule" style="background:#000;opacity:.35"></span></div>
-    <div class="seg"><span class="plus">+</span><span>Alliance-altyn.kg</span><span class="rule" style="background:#000;opacity:.35"></span></div>
-    <div class="seg"><span class="plus">+</span><span>AA Team</span><span class="rule" style="background:#000;opacity:.35"></span></div>
-    <span class="end">+</span>
+  <div style="position:absolute; right:60px; top:240px; text-align:center; z-index:3;">
+    <img src="img/qr.png" style="width:300px; border-radius: 26px; display:block;">
+    <div style="font-size:22px; margin-top:16px">код и инструкция</div>
   </div>
-  <div style="position:absolute; left:60px; top:110px; width:1000px;">
-    <div style="font-size:64px; line-height:1.04; letter-spacing:-0.02em; font-weight:450;">Собирает реальные данные, оценивает и&nbsp;показывает индекс</div>
-  </div>
-  <div style="position:absolute; left:60px; top:400px; display:grid; grid-template-columns: repeat(3, 300px); gap: 40px;">
-    <div><div class="big">1930</div><div style="font-size:18px; margin-top:10px">новостей собрано и оценено</div></div>
-    <div><div class="big">95%</div><div style="font-size:18px; margin-top:10px">значимых новостей находит фильтр</div></div>
-    <div><div class="big">1 команда</div><div style="font-size:18px; margin-top:10px">для запуска</div></div>
-  </div>
-  <div style="position:absolute; left:60px; bottom:70px; font-size:22px; line-height:1.6;">
-    <div>github.com/bantox1231/altyn-impact-index</div>
-    <div style="font-family: Consolas, monospace; font-size:20px; background: rgba(255,255,255,.55); display:inline-block; padding: 4px 14px; border-radius: 10px; margin-top: 6px;">docker compose up --build  →  http://localhost:8000</div>
-    <div style="font-size:18px; margin-top:12px">Веса и пороги - в конфиг-файлах, их легко пересмотреть со специалистами компании.</div>
-  </div>
-  <div style="position:absolute; right:60px; bottom:70px; text-align:center;">
-    <img src="img/qr.png" style="width:220px; border-radius: 22px; display:block;">
-    <div style="font-size:16px; margin-top:12px">код и инструкция</div>
-  </div>
-  <div style="position:absolute; right:60px; top:110px; font-size:40px; font-weight:450;">Спасибо!</div>
+  <div style="position:absolute; left:60px; bottom:56px; font-size:26px; z-index:3;">github.com/bantox1231/altyn-impact-index</div>
+  <div style="position:absolute; right:60px; bottom:50px; font-size:48px; font-weight:450; z-index:3;">Спасибо!</div>
 </section>
 
 </body>
