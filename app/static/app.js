@@ -341,6 +341,12 @@ $('#depSel').addEventListener('change', (ev) => { state.dep = ev.target.value; r
 let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => state.index && renderChart(state.index.history, state.feed30), 150); });
 
 loadFilters();
+// Прямые ссылки: #check — окно проверки новости, #event=<id>&kind=news|signal — карточка события
+(function openFromHash() {
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (location.hash === '#check') $('#openCheck').click();
+  else if (h.get('event')) setTimeout(() => openEvent(h.get('event'), h.get('kind') || 'news'), 1200);
+})();
 pollCollect(false);
 setInterval(() => pollCollect(false), 60 * 1000);
 refresh();

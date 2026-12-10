@@ -192,7 +192,7 @@ def evaluate(item: NewsItem, rel: RelevanceResult, doc: Doc | None = None) -> Sc
         if ch is None or spec is None:
             continue
         sign, why = _sign(doc, cid, spec, cfg)
-        geo = 1.0 if spec.get("geo_neutral") else cfg.geo_factor.get(geo_key, 1.0)
+        geo = 1.0 if spec.get("geo_neutral") else (spec.get("geo_override") or {}).get(geo_key, cfg.geo_factor.get(geo_key, 1.0))
         strength = max(0.0, ch.base * geo * stage * background + intensity) if sign else 0.0
         if sign > 0:
             strength *= float(spec.get("positive_factor", 1.0))
