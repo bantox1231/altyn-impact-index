@@ -51,7 +51,7 @@ channels:
   subsoil:          {type: event, default: -1}
   imports:          {type: event, default: -1}
   fuel_reagents:    {type: level, up: -1, down: 1, default: -1}
-  power:            {type: event, default: -1, positive_factor: 0.5, level_words: ["тариф*", "стоимост* электроэнерг*"], up: -1, down: 1}
+  power:            {type: event, default: 0, positive_factor: 0.5, negative_extra: ["лимит*", "экономи*", "веерн*", "блэкаут*", "маловод*"], level_words: ["тариф*", "стоимост* электроэнерг*"], up: -1, down: 1}
   roads:                                   # «открыли» — возврат к норме, слабее «закрыли»; снег без закрытия — слабее
     type: event
     default: 0
@@ -67,7 +67,7 @@ channels:
     soft_factor: 0.5
     magnitude: [{below: 4.0, factor: 0.4}, {below: 5.0, factor: 0.7}]
   communities:      {type: event, default: 0}
-  ecology:          {type: event, default: 0}   # без слов «утечка», «загрязнение», «нарушение» — не риск
+  ecology:          {type: event, default: 0, positive_factor: 0.5}   # без слов «утечка», «загрязнение», «нарушение» — не риск
   labor:            {type: event, default: 0}
   tech_it:          {type: event, default: 0}
   health:           {type: fixed, sign: -1}
